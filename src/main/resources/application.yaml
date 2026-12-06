@@ -1,12 +1,14 @@
+
 spring:
   application:
     name: ecommerce
 
   datasource:
-    url: jdbc:sqlserver://localhost:1433;databaseName=ecommerce_db;encrypt=true;trustServerCertificate=true
-    username: sa
-    password: ""
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+      url: jdbc:sqlserver://localhost:1433;databaseName=ecommerce_db;encrypt=true;trustServerCertificate=true
+      username: ecommerce_user
+      password: "Ecommerce2026_Segura!"
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   jpa:
     hibernate:
@@ -15,7 +17,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.SQLServerDialect
 
   jackson:
     time-zone: America/Bogota
