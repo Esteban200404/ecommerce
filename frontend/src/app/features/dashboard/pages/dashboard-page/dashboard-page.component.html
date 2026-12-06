@@ -1,0 +1,56 @@
+<div class="space-y-8">
+  <app-page-header
+    eyebrow="Resumen General"
+    [title]="'Hola, ' + (authService.currentUser()?.name || 'Administrador')"
+    subtitle="Accede rápidamente a los módulos configurados. Todos los servicios están listos para conectar al backend."
+  />
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    @for (card of moduleCards; track card.route) {
+      <a
+        [routerLink]="card.route"
+        class="anim-fade-up group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 transition-all duration-300 hover:bg-[var(--bg-surface)] hover:border-[var(--accent-cta)]/50 hover:-translate-y-0.5"
+      >
+        <div class="flex items-start justify-between">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--accent-cta)]">
+            <lucide-icon [img]="card.icon" [size]="20" />
+          </div>
+          <lucide-icon
+            [img]="ArrowIcon"
+            [size]="18"
+            class="text-[var(--text-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-cta)]"
+          />
+        </div>
+
+        <div class="mt-5">
+          <p class="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+            {{ card.tag }}
+          </p>
+          <div class="mt-1 flex items-baseline justify-between">
+            <h2 class="text-lg font-semibold text-[var(--text-primary)]">{{ card.title }}</h2>
+            <span class="text-2xl font-semibold text-[var(--text-primary)]">{{ card.count }}</span>
+          </div>
+          <p class="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
+            {{ card.description }}
+          </p>
+        </div>
+      </a>
+    }
+  </section>
+
+  <section class="anim-fade-up rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-sm font-semibold text-[var(--text-primary)]">Vitrina Pública de Tienda</h3>
+      <p class="mt-1 text-sm text-[var(--text-secondary)]">
+        Revisa cómo ven los clientes el catálogo de productos, el carrito y el flujo de compra con inicio de sesión.
+      </p>
+    </div>
+    <a
+      routerLink="/store"
+      class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-medium text-[#FDFDFB] hover:bg-[var(--accent-cta)] transition-colors"
+    >
+      <lucide-icon [img]="StoreIcon" [size]="16" />
+      <span>Abrir tienda</span>
+    </a>
+  </section>
+</div>

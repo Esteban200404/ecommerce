@@ -1,0 +1,327 @@
+<div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
+  <!-- Navbar pública -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
+      <a routerLink="/store" class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[#FDFDFB]">
+          <lucide-icon [img]="BrandIcon" [size]="18" />
+        </div>
+        <div>
+          <p class="text-sm font-semibold tracking-wide">ATELIER STORE</p>
+          <p class="text-[11px] text-[var(--text-secondary)]">Colección Curada</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3">
+        @if (authService.isAuthenticated()) {
+          <a
+            routerLink="/dashboard"
+            class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-cta)] transition-colors"
+          >
+            <lucide-icon [img]="DashboardIcon" [size]="14" />
+            <span>Panel Admin</span>
+          </a>
+        } @else {
+          <a
+            routerLink="/login"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
+          >
+            <lucide-icon [img]="UserIcon" [size]="14" />
+            <span>Iniciar sesión</span>
+          </a>
+        }
+
+        <button
+          type="button"
+          (click)="cart.drawerOpen.set(true)"
+          class="relative inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-medium text-[#FDFDFB] hover:bg-[var(--accent-cta)] transition-colors cursor-pointer"
+        >
+          <lucide-icon [img]="CartIcon" [size]="16" />
+          <span class="hidden sm:inline">Carrito</span>
+          @if (cart.totalItems() > 0) {
+            <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-cta)] px-1.5 text-[11px] font-semibold text-white">
+              {{ cart.totalItems() }}
+            </span>
+          }
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero editorial -->
+  <section class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/55">
+    <div class="max-w-7xl mx-auto px-6 sm:px-10 py-12 sm:py-16">
+      <p class="anim-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cta)]">
+        Catálogo Público
+      </p>
+      <h1 class="anim-fade-up mt-2 text-3xl sm:text-5xl font-semibold tracking-tight max-w-2xl leading-tight">
+        Objetos diseñados para perdurar.
+      </h1>
+      <p class="anim-fade-up mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+        Explora los productos disponibles, arma tu carrito y al finalizar la compra inicia sesión para registrar el movimiento.
+      </p>
+
+      <!-- Filtros -->
+      <div class="anim-fade-up mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          @for (cat of categories(); track cat) {
+            <button
+              type="button"
+              (click)="selectedCategory.set(cat)"
+              class="rounded-full px-4 py-1.5 text-xs font-medium border transition-all cursor-pointer"
+              [class]="
+                selectedCategory() === cat
+                  ? 'bg-[var(--brand-primary)] text-[#FDFDFB] border-[var(--brand-primary)]'
+                  : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-cta)] hover:text-[var(--text-primary)]'
+              "
+            >
+              {{ cat }}
+            </button>
+          }
+        </div>
+
+        <div class="relative w-full sm:max-w-xs">
+          <lucide-icon [img]="SearchIcon" [size]="15" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <input
+            type="text"
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            placeholder="Buscar producto..."
+            class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] pl-9 pr-4 py-2 text-sm focus:border-[var(--accent-cta)] focus:outline-none"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grilla de productos -->
+  <main class="max-w-7xl mx-auto px-6 sm:px-10 py-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (product of filteredProducts(); track product.id) {
+        <article class="anim-fade-up group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden transition-all duration-300 hover:border-[var(--accent-cta)]/60 hover:-translate-y-1 hover:shadow-lg">
+          <!-- Visual placeholder minimalista -->
+          <div class="h-44 bg-[var(--bg-surface)] p-5 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-[var(--bg-primary)]/90 border border-[var(--border-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                {{ product.categoryName }}
+              </span>
+              <span class="font-mono text-[11px] font-semibold text-[var(--accent-cta)]">
+                {{ product.code }}
+              </span>
+            </div>
+            <div class="flex items-end justify-between">
+              <span class="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {{ product.typeName }}
+              </span>
+              <span class="text-[11px] text-[var(--text-secondary)]">
+                Stock: {{ product.availableStock }} {{ product.unitMeasurementName }}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h2 class="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-cta)] transition-colors">
+                {{ product.name }}
+              </h2>
+              <p class="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
+                {{ product.description }}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <span class="text-lg font-semibold text-[var(--text-primary)]">
+                {{ formatCurrency(product.price) }}
+              </span>
+              <button
+                type="button"
+                (click)="addToCart(product)"
+                class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-cta)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--accent-cta-hover)] active:scale-95 transition-all cursor-pointer"
+              >
+                <lucide-icon [img]="PlusIcon" [size]="14" />
+                <span>Agregar</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="col-span-full py-16 text-center text-sm text-[var(--text-secondary)]">
+          No encontramos productos que coincidan con tu búsqueda.
+        </div>
+      }
+    </div>
+  </main>
+
+  <!-- Drawer del Carrito -->
+  @if (cart.drawerOpen()) {
+    <div class="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[2px]" (click)="cart.drawerOpen.set(false)">
+      <aside
+        (click)="$event.stopPropagation()"
+        class="w-full max-w-md h-full bg-[var(--bg-primary)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col justify-between"
+      >
+        <div class="px-6 py-5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-[var(--text-primary)]">Tu carrito</h2>
+            <p class="text-xs text-[var(--text-secondary)]">{{ cart.totalItems() }} artículo(s)</p>
+          </div>
+          <button
+            type="button"
+            (click)="cart.drawerOpen.set(false)"
+            class="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <lucide-icon [img]="CloseIcon" [size]="18" />
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-4">
+          @for (item of cart.items(); track item.product.id) {
+            <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 p-4 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-[var(--text-primary)] truncate">{{ item.product.name }}</p>
+                <p class="text-xs text-[var(--text-secondary)] mt-0.5">
+                  {{ formatCurrency(item.product.price) }} · {{ item.product.unitMeasurementName }}
+                </p>
+                <div class="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2 py-1">
+                  <button
+                    type="button"
+                    (click)="cart.updateQuantity(item.product.id, item.quantity - 1)"
+                    class="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <lucide-icon [img]="MinusIcon" [size]="13" />
+                  </button>
+                  <span class="text-xs font-semibold min-w-5 text-center">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    (click)="cart.updateQuantity(item.product.id, item.quantity + 1)"
+                    class="p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <lucide-icon [img]="PlusIcon" [size]="13" />
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <p class="text-sm font-semibold text-[var(--text-primary)]">
+                  {{ formatCurrency(item.product.price * item.quantity) }}
+                </p>
+                <button
+                  type="button"
+                  (click)="cart.remove(item.product.id)"
+                  class="mt-3 text-xs text-[var(--text-secondary)] hover:text-red-700 transition-colors cursor-pointer"
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+          } @empty {
+            <div class="py-16 text-center space-y-2">
+              <p class="text-sm font-medium text-[var(--text-primary)]">Tu carrito está vacío</p>
+              <p class="text-xs text-[var(--text-secondary)]">Agrega productos del catálogo para comenzar.</p>
+            </div>
+          }
+        </div>
+
+        <div class="p-6 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 space-y-4">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-[var(--text-secondary)]">Total estimado</span>
+            <span class="text-xl font-semibold text-[var(--text-primary)]">{{ formatCurrency(cart.subtotal()) }}</span>
+          </div>
+
+          @if (!authService.isAuthenticated() && cart.totalItems() > 0) {
+            <p class="text-xs text-[var(--text-secondary)]">
+              Al continuar te pediremos iniciar sesión para registrar tu compra.
+            </p>
+          }
+
+          <button
+            type="button"
+            [disabled]="cart.totalItems() === 0"
+            (click)="proceedToCheckout()"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-cta)] px-5 py-3 text-sm font-medium text-white hover:bg-[var(--accent-cta-hover)] disabled:opacity-40 transition-colors cursor-pointer"
+          >
+            <span>{{ authService.isAuthenticated() ? 'Confirmar compra' : 'Iniciar sesión y comprar' }}</span>
+            <lucide-icon [img]="ArrowRightIcon" [size]="16" />
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+
+  <!-- Modal de Confirmación de Compra / Registro de Movimiento -->
+  @if (checkoutModalOpen()) {
+    <app-modal
+      [title]="lastOrder() ? 'Movimiento registrado' : 'Confirmar compra'"
+      [subtitle]="lastOrder() ? 'Simulación lista para conectar con tu entidad de movimientos.' : 'Revisa el resumen antes de registrar la compra.'"
+      (closed)="closeCheckoutModal()"
+    >
+      @if (lastOrder(); as order) {
+        <div class="space-y-5 text-center py-2">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EFECE6] text-[var(--accent-cta)]">
+            <lucide-icon [img]="CheckIcon" [size]="24" />
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest text-[var(--accent-cta)] font-semibold">{{ order.reference }}</p>
+            <h3 class="mt-1 text-xl font-semibold text-[var(--text-primary)]">¡Compra confirmada!</h3>
+            <p class="mt-1 text-sm text-[var(--text-secondary)]">
+              Se registró el movimiento por {{ order.itemsCount }} artículo(s) — Total {{ formatCurrency(order.total) }}.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="closeCheckoutModal()"
+            class="w-full rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-cta)] transition-colors cursor-pointer"
+          >
+            Seguir explorando
+          </button>
+        </div>
+      } @else {
+        <div class="space-y-4">
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-4 space-y-2 text-sm">
+            <div class="flex justify-between text-xs text-[var(--text-secondary)]">
+              <span>Cliente</span>
+              <span class="font-medium text-[var(--text-primary)]">{{ authService.currentUser()?.email }}</span>
+            </div>
+            <div class="flex justify-between text-xs text-[var(--text-secondary)]">
+              <span>Artículos</span>
+              <span class="font-medium text-[var(--text-primary)]">{{ cart.totalItems() }}</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-[var(--border-subtle)] font-semibold">
+              <span>Total a registrar</span>
+              <span>{{ formatCurrency(cart.subtotal()) }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+              Nota del movimiento (opcional)
+            </label>
+            <textarea
+              rows="2"
+              [value]="checkoutNote()"
+              (input)="checkoutNote.set($any($event.target).value)"
+              placeholder="Ej. Entrega en horario de oficina..."
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border-subtle)]">
+            <button
+              type="button"
+              (click)="closeCheckoutModal()"
+              class="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              (click)="confirmPurchase()"
+              class="rounded-xl bg-[var(--accent-cta)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-cta-hover)] cursor-pointer"
+            >
+              Registrar compra
+            </button>
+          </div>
+        </div>
+      }
+    </app-modal>
+  }
+</div>
