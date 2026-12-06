@@ -31,8 +31,8 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
     // SQL Server
-    runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc:12.8.1.jre11'
-
+    //runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc:12.8.1.jre11'
+    runtimeOnly 'com.mysql:mysql-connector-j'
 
 
     // Lombok
