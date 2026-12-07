@@ -62,19 +62,17 @@ public class ProductService {
         return productMapper.toResponses(products);
     }
 
+    @Transactional
     public void delete(Long id){
-        try {
-            productRepository.deleteById(id);
-
-        }catch (Exception e){
-            throw  new CustomException(e.getMessage());
-        }
+        Products product = getById(id);
+        product.setStatus(false);
+        productRepository.save(product);
     }
 
 
     private Products getById(Long id){
         return productRepository.findById(id).orElseThrow(
-                () -> new CustomException("Category not found")
+                () -> new CustomException("Product not found")
         );
     }
 
