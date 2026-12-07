@@ -94,6 +94,12 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.d
 ```
 - Frontend: `http://localhost:4200` · Backend/Swagger: `http://localhost:8080/api/swagger-ui/index.html`
 
+> **Primera vez con el contenedor limpio de SQL Server:** crea la base de datos `ecommerce_db` y reinicia el backend para que Hibernate genere las tablas y `DatabaseSeeder` cargue los datos iniciales:
+> ```powershell
+> docker exec -it ecommerce-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Ecommerce2026_Segura!" -C -Q "IF DB_ID('ecommerce_db') IS NULL CREATE DATABASE ecommerce_db"
+> docker compose restart backend
+> ```
+
 ### Ambiente de Producción
 ```powershell
 Copy-Item .env.prod.example .env.prod
