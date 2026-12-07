@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar tipo' : 'Nuevo tipo'"
-      subtitle="Campos correspondientes a la entidad Type."
+      subtitle="Completa los datos del tipo de producto."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">

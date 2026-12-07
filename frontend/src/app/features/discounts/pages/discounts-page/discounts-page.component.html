@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar descuento' : 'Nuevo descuento'"
-      subtitle="Campos correspondientes a la entidad DiscountParam."
+      subtitle="Configura el porcentaje y las fechas de vigencia del descuento."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">

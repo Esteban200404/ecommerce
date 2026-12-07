@@ -1,18 +1,18 @@
 <div class="space-y-4">
   @if (searchable()) {
     <div class="anim-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="relative w-full sm:max-w-sm">
+      <div class="flex items-center gap-2.5 w-full sm:max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 focus-within:border-[var(--accent-cta)] focus-within:bg-[var(--bg-primary)] transition-all">
         <lucide-icon
           [img]="SearchIcon"
           [size]="16"
-          class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+          class="shrink-0 text-[var(--text-secondary)]"
         />
         <input
           type="text"
           [value]="searchTerm()"
           (input)="searchTerm.set($any($event.target).value)"
           [placeholder]="searchPlaceholder()"
-          class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none transition-all"
+          class="w-full min-w-0 bg-transparent py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:outline-none"
         />
       </div>
       <p class="text-xs text-[var(--text-secondary)]">

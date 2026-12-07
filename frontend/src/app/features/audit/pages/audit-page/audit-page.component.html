@@ -2,7 +2,7 @@
   <app-page-header
     eyebrow="Seguridad y Control"
     title="Auditoría de Movimientos"
-    subtitle="Registro inmutable de cambios en dbo.movement_audit (INSERT, UPDATE, DELETE) con valores anteriores y nuevos."
+    subtitle="Registro histórico de cambios realizados sobre los movimientos (INSERT, UPDATE, DELETE)."
   />
 
   <!-- KPI Cards -->
@@ -61,7 +61,7 @@
     [showDelete]="false"
     editTitle="Ver detalle de cambios"
     searchPlaceholder="Buscar por movement_id, acción, user_id o valores..."
-    emptyMessage="No hay registros en dbo.movement_audit todavía."
+    emptyMessage="No hay registros de auditoría todavía."
     (edit)="selectedRecord.set($event)"
   />
 

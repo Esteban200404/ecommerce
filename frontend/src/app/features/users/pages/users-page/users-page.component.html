@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar usuario' : 'Nuevo usuario'"
-      subtitle="Campos correspondientes a UserRequest en /api/users."
+      subtitle="Completa los datos de la cuenta de usuario."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
