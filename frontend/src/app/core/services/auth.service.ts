@@ -18,6 +18,11 @@ export class AuthService {
   private readonly _currentUser = signal<AuthUser | null>(this.loadStoredUser());
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this._currentUser() !== null && !!this.getToken());
+  readonly isAdmin = computed(() => this._currentUser()?.role === 'ADMIN');
+
+  getDefaultRoute(): string {
+    return this.isAdmin() ? '/dashboard' : '/store';
+  }
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http
@@ -55,12 +60,18 @@ export class AuthService {
     return localStorage.getItem(TOKEN_KEY);
   }
 
-  private extractRoleFromJwt(token: string): string | undefined {
+  private extractRoleFromJwt(token: string): string {
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.role || payload.roles?.[0] || undefined;
+      const rawRoles: string[] = Array.isArray(payload.roles)
+        ? payload.roles
+        : payload.role
+          ? [payload.role]
+          : [];
+      const hasAdmin = rawRoles.some((r) => r === 'ROLE_ADMIN' || r === 'ADMIN');
+      return hasAdmin ? 'ADMIN' : 'DEFAULT';
     } catch {
-      return undefined;
+      return 'DEFAULT';
     }
   }
 
