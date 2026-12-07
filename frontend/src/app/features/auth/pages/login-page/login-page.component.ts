@@ -79,7 +79,7 @@ export class LoginPageComponent implements AfterViewInit, OnDestroy {
             queryParams: checkout ? { checkout } : undefined,
           });
         } else {
-          this.router.navigate(['/dashboard']);
+          this.router.navigate([this.authService.getDefaultRoute()]);
         }
       },
       error: () => {

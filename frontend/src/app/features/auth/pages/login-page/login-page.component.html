@@ -116,6 +116,17 @@
         </div>
       </form>
 
+      <p class="login-stagger text-center text-sm text-[var(--text-secondary)]">
+        ¿Aún no tienes cuenta?
+        <a
+          routerLink="/register"
+          queryParamsHandling="preserve"
+          class="font-semibold text-[var(--accent-cta)] hover:text-[var(--accent-cta-hover)] underline underline-offset-4"
+        >
+          Crear cuenta
+        </a>
+      </p>
+
       <div class="login-stagger rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 text-xs text-[var(--text-secondary)] leading-relaxed">
         <span class="font-semibold text-[var(--text-primary)]">Autenticación JWT activa:</span>
         conectado a <code class="font-mono text-[var(--text-primary)]">POST /api/auth/login</code>.

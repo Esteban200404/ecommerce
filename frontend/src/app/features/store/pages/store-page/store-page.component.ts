@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   LayoutDashboard,
+  LogOut,
   LucideAngularModule,
   Minus,
   Package2,
@@ -70,6 +71,7 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly CartIcon = ShoppingBag;
   protected readonly UserIcon = User;
   protected readonly DashboardIcon = LayoutDashboard;
+  protected readonly LogoutIcon = LogOut;
   protected readonly SearchIcon = Search;
   protected readonly PlusIcon = Plus;
   protected readonly MinusIcon = Minus;
