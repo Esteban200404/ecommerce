@@ -3,10 +3,14 @@ package com.prueba.ecomerce.Movement.Application.Service;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementAuditResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementRequest;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
+import com.prueba.ecomerce.Movement.Application.DTO.TopCustomerResponse;
+import com.prueba.ecomerce.Movement.Application.DTO.TopProductResponse;
 import com.prueba.ecomerce.Movement.Application.Service.CreateImpl.MovementCreateMap;
 import com.prueba.ecomerce.Movement.Domain.Entity.Movement;
+import com.prueba.ecomerce.Movement.Domain.Entity.MovementType;
 import com.prueba.ecomerce.Movement.Domain.Repository.MovementRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -59,6 +63,14 @@ public class MovementService {
                         .createdAt(m.getCreatedAt())
                         .build())
                 .toList();
+    }
+
+    public List<TopProductResponse> getTop5SellingProducts() {
+        return movementRepository.findTopSellingProducts(MovementType.BOUGHT, PageRequest.of(0, 5));
+    }
+
+    public List<TopCustomerResponse> getTop5FrequentCustomers() {
+        return movementRepository.findTopFrequentCustomers(MovementType.BOUGHT, PageRequest.of(0, 5));
     }
 
     private void setMovementCreateMaps(List<MovementRequest> requests, List<Movement> entities, MovementResponse response){

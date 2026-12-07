@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/movement/get/**").hasAnyRole("ADMIN", "DEFAULT")
 
                         // Endpoints administrativos (solo ADMIN)
-                        .requestMatchers("/movement/get-all").hasRole("ADMIN")
+                        .requestMatchers("/movement/get-all", "/movement/reports/**").hasRole("ADMIN")
                         .requestMatchers("/audit/**").hasRole("ADMIN")
                         .requestMatchers("/discount/**").hasRole("ADMIN")
                         .requestMatchers("/warehouses/**").hasRole("ADMIN")
