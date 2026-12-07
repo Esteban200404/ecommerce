@@ -1,0 +1,18 @@
+# Override para ambiente de desarrollo:
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev up --build
+services:
+  sqlserver:
+    env_file:
+      - .env.dev
+
+  backend:
+    env_file:
+      - .env.dev
+    environment:
+      HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      LOG_LEVEL_SQL: DEBUG
+
+  frontend:
+    ports:
+      - "4200:80"

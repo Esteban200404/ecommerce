@@ -1,0 +1,10 @@
+.git
+.gradle
+.idea
+build
+frontend
+docs
+*.md
+.env
+.env.dev
+.env.prod

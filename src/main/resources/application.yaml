@@ -3,15 +3,15 @@ spring:
     name: ecommerce
 
   datasource:
-    url: jdbc:mysql://localhost:3306/pruebatec?useSSL=false&serverTimezone=America/Bogota&allowPublicKeyRetrieval=true
-    username: root
-    password: "TU_PASSWORD"
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:sqlserver://localhost:1433;databaseName=ecommerce_db;encrypt=true;trustServerCertificate=true}
+    username: ${SPRING_DATASOURCE_USERNAME:ecommerce_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:Ecommerce2026_Segura!}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
     properties:
       hibernate:
         format_sql: true
@@ -20,16 +20,20 @@ spring:
     time-zone: America/Bogota
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
     context-path: /api
 
 logging:
   level:
-    org.springframework.web: INFO
-    org.hibernate.SQL: DEBUG
+    org.springframework.web: ${LOG_LEVEL_WEB:INFO}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:DEBUG}
 
 security:
   jwt:
-    secret: ${""}
-    expiration: 3600000
+    secret: ${SECURITY_JWT_SECRET:Q29udHJhc2XDsWFJbmNyZWlibGVtZW50ZVNlZ3VyYVNvbG9MYVNhYmVVcnJlZ29Sb2RyaWd1ZXo=}
+    expiration: ${SECURITY_JWT_EXPIRATION:3600000}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost}
