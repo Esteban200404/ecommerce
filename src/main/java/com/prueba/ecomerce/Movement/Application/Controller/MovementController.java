@@ -1,5 +1,6 @@
 package com.prueba.ecomerce.Movement.Application.Controller;
 
+import com.prueba.ecomerce.Movement.Application.DTO.MovementAuditResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementRequest;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
 import com.prueba.ecomerce.Movement.Application.Service.MovementService;
@@ -17,13 +18,18 @@ public class MovementController {
     private final MovementService movementService;
 
     @PostMapping("/buy")
-    private MovementResponse buy(@RequestBody List<MovementRequest> requests){
+    public MovementResponse buy(@RequestBody List<MovementRequest> requests) {
         return movementService.create(requests);
     }
 
     @GetMapping("/get/{reference}")
-    private MovementResponse getByReference(@PathVariable UUID reference){
+    public MovementResponse getByReference(@PathVariable UUID reference) {
         return movementService.getByReference(reference);
+    }
+
+    @GetMapping("/get-all")
+    public List<MovementAuditResponse> getAll() {
+        return movementService.getAllAudit();
     }
 
 }

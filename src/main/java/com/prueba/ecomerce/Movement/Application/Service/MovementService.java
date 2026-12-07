@@ -1,5 +1,6 @@
 package com.prueba.ecomerce.Movement.Application.Service;
 
+import com.prueba.ecomerce.Movement.Application.DTO.MovementAuditResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementRequest;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
 import com.prueba.ecomerce.Movement.Application.Service.CreateImpl.MovementCreateMap;
@@ -34,6 +35,30 @@ public class MovementService {
         MovementResponse response = new  MovementResponse();
         setMovementCreateMaps(List.of(),entities,response);
         return response;
+    }
+
+    public List<MovementAuditResponse> getAllAudit() {
+        return movementRepository.findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(m -> MovementAuditResponse.builder()
+                        .id(m.getId())
+                        .reference(m.getReference())
+                        .movementType(m.getMovementType())
+                        .movementTypeLabel(m.getMovementType() != null ? m.getMovementType().getValue() : "")
+                        .productCode(m.getProducts() != null ? m.getProducts().getCode() : "")
+                        .productName(m.getProducts() != null ? m.getProducts().getName() : "")
+                        .warehouseName(m.getWarehouse() != null ? m.getWarehouse().getName() : "")
+                        .userName(m.getUser() != null ? m.getUser().getName() : "Sistema")
+                        .userEmail(m.getUser() != null ? m.getUser().getEmail() : "—")
+                        .quantity(m.getQuantity())
+                        .productPrice(m.getProductPrice())
+                        .discountPercentage(m.getDiscountPercentage())
+                        .discountAmount(m.getDiscountAmount())
+                        .finalPrice(m.getFinalPrice())
+                        .description(m.getDescription())
+                        .createdAt(m.getCreatedAt())
+                        .build())
+                .toList();
     }
 
     private void setMovementCreateMaps(List<MovementRequest> requests, List<Movement> entities, MovementResponse response){

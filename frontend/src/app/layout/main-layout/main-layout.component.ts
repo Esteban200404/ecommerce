@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal } from 
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import gsap from 'gsap';
 import {
+  Activity,
   Box,
   FolderKanban,
   LayoutDashboard,
@@ -60,6 +61,7 @@ export class MainLayoutComponent implements AfterViewInit, OnDestroy {
     {
       label: 'Operación',
       items: [
+        { label: 'Movimientos y Auditoría', route: '/movements', icon: Activity },
         { label: 'Almacenes', route: '/warehouses', icon: Warehouse },
         { label: 'Descuentos', route: '/discounts', icon: Percent },
         { label: 'Usuarios', route: '/users', icon: Users },
