@@ -142,6 +142,14 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.lastOrder.set(null);
   }
 
+  protected getPhotoSrc(photo: string | null | undefined): string | null {
+    if (!photo) return null;
+    if (photo.startsWith('data:') || photo.startsWith('http')) {
+      return photo;
+    }
+    return `data:image/png;base64,${photo}`;
+  }
+
   protected formatCurrency(value: number | undefined): string {
     return new Intl.NumberFormat('es-CO', {
       style: 'currency',

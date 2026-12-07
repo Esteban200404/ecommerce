@@ -106,8 +106,8 @@
       @for (product of filteredProducts(); track product.id) {
         <article class="anim-fade-up group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden transition-all duration-300 hover:border-[var(--accent-cta)]/60 hover:-translate-y-1 hover:shadow-lg">
           <div class="h-44 bg-[var(--bg-surface)] p-5 flex flex-col justify-between relative overflow-hidden">
-            @if (product.photo) {
-              <img [src]="product.photo" [alt]="product.name" class="absolute inset-0 h-full w-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500" />
+            @if (getPhotoSrc(product.photo); as photoSrc) {
+              <img [src]="photoSrc" [alt]="product.name" class="absolute inset-0 h-full w-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500" />
             }
             <div class="relative z-10 flex items-center justify-between">
               <span class="rounded-full bg-[var(--bg-primary)]/90 border border-[var(--border-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">

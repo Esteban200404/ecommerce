@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LucideAngularModule, Upload, X } from 'lucide-angular';
 import { AnimationService } from '../../../../core/services/animation.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DataTableComponent } from '../../../../shared/components/data-table/data-table.component';
@@ -20,7 +21,7 @@ import { ProductService } from '../../services/product.service';
 @Component({
   selector: 'app-products-page',
   standalone: true,
-  imports: [ReactiveFormsModule, PageHeaderComponent, DataTableComponent, ModalComponent],
+  imports: [ReactiveFormsModule, LucideAngularModule, PageHeaderComponent, DataTableComponent, ModalComponent],
   templateUrl: './products-page.component.html',
 })
 export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -42,6 +43,11 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly warehouses = signal<WarehouseResponse[]>([]);
   protected readonly modalOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
+  protected readonly photoPreview = signal<string | null>(null);
+  protected readonly selectedFileName = signal<string>('');
+
+  protected readonly UploadIcon = Upload;
+  protected readonly ClearIcon = X;
 
   protected readonly columns: TableColumn<ProductResponse>[] = [
     { key: 'code', label: 'Código', type: 'code' },
@@ -113,6 +119,8 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openCreate(): void {
     this.editingId.set(null);
+    this.photoPreview.set(null);
+    this.selectedFileName.set('');
     this.form.reset({
       code: '',
       name: '',
@@ -133,6 +141,14 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openEdit(item: ProductResponse): void {
     this.editingId.set(item.id);
+    this.selectedFileName.set(item.photo ? 'Imagen actual' : '');
+    this.photoPreview.set(
+      item.photo
+        ? item.photo.startsWith('data:') || item.photo.startsWith('http')
+          ? item.photo
+          : `data:image/png;base64,${item.photo}`
+        : null
+    );
     this.form.patchValue({
       code: item.code,
       name: item.name,
@@ -149,6 +165,29 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
       status: item.status,
     });
     this.modalOpen.set(true);
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.selectedFileName.set(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      this.photoPreview.set(dataUrl);
+      // Products.setPhoto() en el backend usa Base64.getDecoder().decode(...) sin el prefijo data:image/...;base64,
+      const base64Only = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      this.form.controls.photo.setValue(base64Only);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearPhoto(): void {
+    this.photoPreview.set(null);
+    this.selectedFileName.set('');
+    this.form.controls.photo.setValue('');
   }
 
   closeModal(): void {

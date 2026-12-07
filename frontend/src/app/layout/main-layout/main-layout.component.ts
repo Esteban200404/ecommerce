@@ -12,6 +12,7 @@ import {
   Package2,
   Percent,
   Ruler,
+  ShieldCheck,
   Store,
   Tags,
   Users,
@@ -61,7 +62,8 @@ export class MainLayoutComponent implements AfterViewInit, OnDestroy {
     {
       label: 'Operación',
       items: [
-        { label: 'Movimientos y Auditoría', route: '/movements', icon: Activity },
+        { label: 'Movimientos', route: '/movements', icon: Activity },
+        { label: 'Auditoría', route: '/audit', icon: ShieldCheck },
         { label: 'Almacenes', route: '/warehouses', icon: Warehouse },
         { label: 'Descuentos', route: '/discounts', icon: Percent },
         { label: 'Usuarios', route: '/users', icon: Users },

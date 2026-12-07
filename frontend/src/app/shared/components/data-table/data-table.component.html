@@ -85,18 +85,20 @@
                       type="button"
                       (click)="edit.emit(row)"
                       class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                      title="Editar"
+                      [title]="editTitle()"
                     >
                       <lucide-icon [img]="EditIcon" [size]="15" />
                     </button>
-                    <button
-                      type="button"
-                      (click)="delete.emit(row)"
-                      class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
-                      title="Eliminar"
-                    >
-                      <lucide-icon [img]="DeleteIcon" [size]="15" />
-                    </button>
+                    @if (showDelete()) {
+                      <button
+                        type="button"
+                        (click)="delete.emit(row)"
+                        class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                        title="Eliminar"
+                      >
+                        <lucide-icon [img]="DeleteIcon" [size]="15" />
+                      </button>
+                    }
                   </div>
                 </td>
               }

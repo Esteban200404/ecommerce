@@ -10,5 +10,6 @@ export const API_CONFIG = {
     products: '/product',
     discounts: '/discount',
     movements: '/movement',
+    audit: '/audit',
   },
 } as const;

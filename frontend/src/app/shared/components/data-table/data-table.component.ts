@@ -21,6 +21,8 @@ export class DataTableComponent<T extends Record<string, any> = any> {
   readonly searchKeys = input<string[]>([]);
   readonly emptyMessage = input<string>('No se encontraron registros.');
   readonly showActions = input<boolean>(true);
+  readonly showDelete = input<boolean>(true);
+  readonly editTitle = input<string>('Editar');
 
   readonly edit = output<T>();
   readonly delete = output<T>();
