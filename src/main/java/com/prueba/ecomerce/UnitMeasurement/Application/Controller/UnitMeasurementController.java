@@ -20,7 +20,7 @@ public class UnitMeasurementController {
     }
 
     @PutMapping("/update/{id}")
-    public UnitMeasurementResponse update (@RequestBody UnitMeasurementRequest request, Long id){
+    public UnitMeasurementResponse update (@RequestBody UnitMeasurementRequest request, @PathVariable Long id){
         return unitMeasurementService.update(request, id);
     }
 
