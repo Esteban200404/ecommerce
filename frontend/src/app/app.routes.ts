@@ -57,6 +57,10 @@ export const routes: Routes = [
         path: 'discounts',
         loadChildren: () => import('./features/discounts/discounts.routes').then((m) => m.DISCOUNTS_ROUTES),
       },
+      {
+        path: 'movements',
+        loadChildren: () => import('./features/movements/movements.routes').then((m) => m.MOVEMENTS_ROUTES),
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
