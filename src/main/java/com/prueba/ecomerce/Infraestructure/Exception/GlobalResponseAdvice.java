@@ -12,7 +12,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 import java.time.LocalDateTime;
 
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.prueba.ecomerce")
 public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
 
     @Override
@@ -31,7 +31,12 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
             ServerHttpRequest request,
             ServerHttpResponse response) {
 
-        if (body instanceof GlobalResponse<?>) {
+        String path = request.getURI().getPath();
+        if (path != null && (path.contains("/v3/api-docs") || path.contains("/swagger-ui"))) {
+            return body;
+        }
+
+        if (body instanceof GlobalResponse<?> || body instanceof byte[]) {
             return body;
         }
 
