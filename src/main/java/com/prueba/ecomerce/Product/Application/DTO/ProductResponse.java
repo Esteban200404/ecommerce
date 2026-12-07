@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -34,6 +36,10 @@ public class ProductResponse {
     private String minstock;
 
     private String maxstock;
+
+    private BigDecimal price;
+
+    private byte[] photo;
 
     private Boolean status;
 }

@@ -20,26 +20,19 @@ public class ProductService {
     private final ProductMapper productMapper;
     private final List<ProductCreateImpl> productCreates;
 
+    @Transactional
     public ProductResponse create(ProductRequest request){
-        try {
-
-
         Products toSave = productMapper.toEntity(request);
-        setProductCreates(toSave,request);
+        setProductCreates(toSave,request, false);
         Products saved = productRepository.save(toSave);
         return productMapper.toResponse(saved);
-        }catch (Exception e){
-            System.out.println(e.getMessage());
-            e.printStackTrace();
-            return null;
-        }
     }
 
     @Transactional
     public ProductResponse update(ProductRequest request, Long id){
         Products toUpdate = getById(id);
         productMapper.update(toUpdate, request);
-        setProductCreates(toUpdate,request);
+        setProductCreates(toUpdate,request, true);
         return  productMapper.toResponse(toUpdate);
     }
 
@@ -64,9 +57,9 @@ public class ProductService {
         );
     }
 
-    private void setProductCreates(Products entity, ProductRequest request){
+    private void setProductCreates(Products entity, ProductRequest request , Boolean isUpdate){
         productCreates.forEach(
-                productCreate -> productCreate.setData(entity,request)
+                productCreate -> productCreate.setData(entity,request, isUpdate)
         );
     }
 }

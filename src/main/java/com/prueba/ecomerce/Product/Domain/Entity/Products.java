@@ -11,8 +11,10 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 @Entity
@@ -52,6 +54,13 @@ public class Products {
     @Column(name = "max_stock", nullable = false, length = 255)
     private String maxstock;
 
+    @Column(name = "price", nullable = false)
+    private BigDecimal price;
+
+    @Lob
+    @Column(name = "photo")
+    private byte[] photo;
+
     @Column(name = "status", nullable = false, length = 255)
     private Boolean status;
 
@@ -75,5 +84,15 @@ public class Products {
         productWarehouses.remove(productWarehouse);
         productWarehouse.setProducts(null);
     }
+
+
+    public void setPhoto(String photoString) {
+        this.photo = Base64.getDecoder().decode(photoString);
+    }
+
+    public String getPhoto(){
+        return Base64.getEncoder().encodeToString(this.photo);
+    }
+
 
 }

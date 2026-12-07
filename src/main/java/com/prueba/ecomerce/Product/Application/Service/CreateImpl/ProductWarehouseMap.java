@@ -7,6 +7,7 @@ import com.prueba.ecomerce.Product.Domain.Entity.Products;
 import com.prueba.ecomerce.Warehouse.Domain.Entity.Warehouse;
 import com.prueba.ecomerce.Warehouse.Domain.Repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,13 +17,14 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
+@Order(0)
 public class ProductWarehouseMap implements ProductCreateImpl{
 
     private final WarehouseRepository warehouseRepository;
 
 
     @Override
-    public void setData(Products entity, ProductRequest request) {
+    public void setData(Products entity, ProductRequest request, Boolean isUpdate) {
 
         if (request.productWarehouseRequests() == null) {
             return;

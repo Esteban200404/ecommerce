@@ -1,5 +1,9 @@
 package com.prueba.ecomerce.Product.Application.DTO;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Lob;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 public record ProductRequest(
@@ -20,6 +24,10 @@ public record ProductRequest(
         String minstock,
 
         String maxstock,
+
+        BigDecimal price,
+
+        String photo,
 
         Boolean status,
 
