@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Order(1)
 @RequiredArgsConstructor
-public class ProductCreateMovementImpl implements ProductCreateImpl{
+public class ProductCreateMovementImpl implements ProductCreateMap {
 
     private final MovementRepository movementRepository;
 

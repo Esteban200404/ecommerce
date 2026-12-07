@@ -3,7 +3,7 @@ package com.prueba.ecomerce.Product.Application.Service;
 import com.prueba.ecomerce.Infraestructure.Exception.CustomException;
 import com.prueba.ecomerce.Product.Application.DTO.ProductRequest;
 import com.prueba.ecomerce.Product.Application.DTO.ProductResponse;
-import com.prueba.ecomerce.Product.Application.Service.CreateImpl.ProductCreateImpl;
+import com.prueba.ecomerce.Product.Application.Service.CreateImpl.ProductCreateMap;
 import com.prueba.ecomerce.Product.Domain.Entity.Products;
 import com.prueba.ecomerce.Product.Domain.Mapper.ProductMapper;
 import com.prueba.ecomerce.Product.Domain.Repository.ProductRepository;
@@ -18,7 +18,7 @@ import java.util.List;
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
-    private final List<ProductCreateImpl> productCreates;
+    private final List<ProductCreateMap> productCreates;
 
     @Transactional
     public ProductResponse create(ProductRequest request){

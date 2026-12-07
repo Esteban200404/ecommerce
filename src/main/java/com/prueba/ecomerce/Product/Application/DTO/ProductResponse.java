@@ -39,7 +39,7 @@ public class ProductResponse {
 
     private BigDecimal price;
 
-    private byte[] photo;
+    private String photo;
 
     private Boolean status;
 }

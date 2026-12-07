@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 @Order(0)
-public class ProductWarehouseMap implements ProductCreateImpl{
+public class ProductWarehouseImpl implements ProductCreateMap {
 
     private final WarehouseRepository warehouseRepository;
 
