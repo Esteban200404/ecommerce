@@ -1,5 +1,6 @@
 package com.prueba.ecomerce.Movement.Domain.Entity;
 
+import com.prueba.ecomerce.DiscountParam.Domain.Entity.DiscountParam;
 import com.prueba.ecomerce.Product.Domain.Entity.Products;
 import com.prueba.ecomerce.User.Domain.Entity.User;
 import com.prueba.ecomerce.Warehouse.Domain.Entity.Warehouse;
@@ -40,6 +41,15 @@ public class Movement {
     @Column(name = "movement_type", nullable = false)
     private MovementType movementType;
 
+    @Column(name = "discount_percentage", precision = 5, scale = 2)
+    private BigDecimal discountPercentage;
+
+    @Column(name = "discount_amount", precision = 15, scale = 2)
+    private BigDecimal discountAmount;
+
+    @Column(name = "final_price", precision = 15, scale = 2)
+    private BigDecimal finalPrice;
+
     @Column(nullable = false, name = "quantity")
     private Integer quantity;
 
@@ -48,6 +58,13 @@ public class Movement {
 
     @Column(nullable = false, name = "description")
     private String description;
+
+    @Column(nullable = false, name = "reference")
+    private UUID reference;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "discount_param_id")
+    private DiscountParam discountParam;
 
     @CreationTimestamp
     @Column(nullable = false, name = "created_at")
