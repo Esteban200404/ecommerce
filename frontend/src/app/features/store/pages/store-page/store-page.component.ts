@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ArrowRight,
@@ -18,7 +18,12 @@ import { AnimationService } from '../../../../core/services/animation.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { CategoryResponse } from '../../../categories/models/category.model';
+import { CategoryService } from '../../../categories/services/category.service';
 import { ProductResponse } from '../../../products/models/product.model';
+import { ProductService } from '../../../products/services/product.service';
+import { TypeResponse } from '../../../types/models/type.model';
+import { TypeService } from '../../../types/services/type.service';
 import { MovementResponse } from '../../models/store.model';
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
@@ -33,6 +38,9 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly authService = inject(AuthService);
   protected readonly cart = inject(CartService);
   private readonly checkoutService = inject(CheckoutService);
+  private readonly productService = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly typeService = inject(TypeService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -41,31 +49,16 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   private gsapCtx?: gsap.Context;
 
   protected readonly products = signal<ProductResponse[]>([]);
-  protected readonly selectedCategory = signal('Todos');
+  protected readonly categories = signal<CategoryResponse[]>([]);
+  protected readonly types = signal<TypeResponse[]>([]);
+  protected readonly selectedCategoryId = signal<number | undefined>(undefined);
+  protected readonly selectedTypeId = signal<number | undefined>(undefined);
   protected readonly searchTerm = signal('');
+  protected readonly minPrice = signal<number | undefined>(undefined);
+  protected readonly maxPrice = signal<number | undefined>(undefined);
   protected readonly checkoutModalOpen = signal(false);
   protected readonly submitting = signal(false);
   protected readonly lastOrder = signal<MovementResponse | null>(null);
-
-  protected readonly categories = computed(() => {
-    const unique = new Set(this.products().map((p) => p.category?.name || 'General'));
-    return ['Todos', ...Array.from(unique)];
-  });
-
-  protected readonly filteredProducts = computed(() => {
-    const cat = this.selectedCategory();
-    const term = this.searchTerm().trim().toLowerCase();
-    return this.products().filter((p) => {
-      const catName = p.category?.name || 'General';
-      const matchesCat = cat === 'Todos' || catName === cat;
-      const matchesTerm =
-        !term ||
-        p.name.toLowerCase().includes(term) ||
-        p.description.toLowerCase().includes(term) ||
-        p.code.toLowerCase().includes(term);
-      return matchesCat && matchesTerm;
-    });
-  });
 
   protected readonly BrandIcon = Package2;
   protected readonly CartIcon = ShoppingBag;
@@ -80,7 +73,9 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly CheckIcon = CheckCircle2;
 
   ngOnInit(): void {
-    this.checkoutService.getCatalog().subscribe((items) => this.products.set(items));
+    this.categoryService.getAll().subscribe((c) => this.categories.set(c));
+    this.typeService.getAll().subscribe((t) => this.types.set(t));
+    this.applySearch();
 
     if (
       this.route.snapshot.queryParamMap.get('checkout') === 'true' &&
@@ -90,6 +85,33 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.checkoutModalOpen.set(true);
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
     }
+  }
+
+  protected selectCategory(categoryId: number | undefined): void {
+    this.selectedCategoryId.set(categoryId);
+    this.applySearch();
+  }
+
+  protected applySearch(): void {
+    this.productService
+      .search({
+        name: this.searchTerm().trim() || undefined,
+        categoryId: this.selectedCategoryId(),
+        typeId: this.selectedTypeId(),
+        minPrice: this.minPrice(),
+        maxPrice: this.maxPrice(),
+        status: true,
+      })
+      .subscribe((items) => this.products.set(items));
+  }
+
+  protected clearSearch(): void {
+    this.selectedCategoryId.set(undefined);
+    this.selectedTypeId.set(undefined);
+    this.searchTerm.set('');
+    this.minPrice.set(undefined);
+    this.maxPrice.set(undefined);
+    this.applySearch();
   }
 
   ngAfterViewInit(): void {

@@ -69,33 +69,91 @@
         Explora los productos disponibles, arma tu carrito y al finalizar la compra inicia sesión para registrar el movimiento.
       </p>
 
-      <div class="anim-fade-up mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- Filtros por múltiples criterios (GET /api/product/search) -->
+      <div class="anim-fade-up mt-8 space-y-4">
         <div class="flex flex-wrap items-center gap-2">
-          @for (cat of categories(); track cat) {
+          <button
+            type="button"
+            (click)="selectCategory(undefined)"
+            class="rounded-full px-4 py-1.5 text-xs font-medium border transition-all cursor-pointer"
+            [class]="
+              selectedCategoryId() === undefined
+                ? 'bg-[var(--brand-primary)] text-[#FDFDFB] border-[var(--brand-primary)]'
+                : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-cta)] hover:text-[var(--text-primary)]'
+            "
+          >
+            Todos
+          </button>
+          @for (cat of categories(); track cat.id) {
             <button
               type="button"
-              (click)="selectedCategory.set(cat)"
+              (click)="selectCategory(cat.id)"
               class="rounded-full px-4 py-1.5 text-xs font-medium border transition-all cursor-pointer"
               [class]="
-                selectedCategory() === cat
+                selectedCategoryId() === cat.id
                   ? 'bg-[var(--brand-primary)] text-[#FDFDFB] border-[var(--brand-primary)]'
                   : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-cta)] hover:text-[var(--text-primary)]'
               "
             >
-              {{ cat }}
+              {{ cat.name }}
             </button>
           }
         </div>
 
-        <div class="relative w-full sm:max-w-xs">
-          <lucide-icon [img]="SearchIcon" [size]="15" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="relative">
+            <lucide-icon [img]="SearchIcon" [size]="15" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <input
+              type="text"
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+              (keyup.enter)="applySearch()"
+              placeholder="Buscar por nombre..."
+              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] pl-9 pr-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+            />
+          </div>
+          <select
+            [value]="selectedTypeId() ?? ''"
+            (change)="selectedTypeId.set($any($event.target).value ? +$any($event.target).value : undefined); applySearch()"
+            class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+          >
+            <option value="">Todos los tipos</option>
+            @for (t of types(); track t.id) {
+              <option [value]="t.id">{{ t.name }}</option>
+            }
+          </select>
           <input
-            type="text"
-            [value]="searchTerm()"
-            (input)="searchTerm.set($any($event.target).value)"
-            placeholder="Buscar producto..."
-            class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] pl-9 pr-4 py-2 text-sm focus:border-[var(--accent-cta)] focus:outline-none"
+            type="number"
+            min="0"
+            [value]="minPrice() ?? ''"
+            (input)="minPrice.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            placeholder="Precio mínimo"
+            class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
           />
+          <input
+            type="number"
+            min="0"
+            [value]="maxPrice() ?? ''"
+            (input)="maxPrice.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            placeholder="Precio máximo"
+            class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+          />
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="applySearch()"
+              class="flex-1 rounded-xl bg-[var(--accent-cta)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--accent-cta-hover)] transition-colors cursor-pointer"
+            >
+              Buscar
+            </button>
+            <button
+              type="button"
+              (click)="clearSearch()"
+              class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Limpiar
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -103,7 +161,7 @@
 
   <main class="max-w-7xl mx-auto px-6 sm:px-10 py-10">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      @for (product of filteredProducts(); track product.id) {
+      @for (product of products(); track product.id) {
         <article class="anim-fade-up group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden transition-all duration-300 hover:border-[var(--accent-cta)]/60 hover:-translate-y-1 hover:shadow-lg">
           <div class="h-44 bg-[var(--bg-surface)] p-5 flex flex-col justify-between relative overflow-hidden">
             @if (getPhotoSrc(product.photo); as photoSrc) {

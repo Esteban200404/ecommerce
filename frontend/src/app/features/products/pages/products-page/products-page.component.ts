@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideAngularModule, Upload, X } from 'lucide-angular';
+import { LucideAngularModule, SlidersHorizontal, Upload, X } from 'lucide-angular';
 import { AnimationService } from '../../../../core/services/animation.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { DataTableComponent } from '../../../../shared/components/data-table/data-table.component';
@@ -48,6 +48,17 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   protected readonly UploadIcon = Upload;
   protected readonly ClearIcon = X;
+  protected readonly FilterIcon = SlidersHorizontal;
+
+  // Estado de filtros avanzados (GET /api/product/search)
+  protected readonly filterName = signal('');
+  protected readonly filterCode = signal('');
+  protected readonly filterCategoryId = signal<number | undefined>(undefined);
+  protected readonly filterTypeId = signal<number | undefined>(undefined);
+  protected readonly filterWarehouseId = signal<number | undefined>(undefined);
+  protected readonly filterStatus = signal<string>('');
+  protected readonly filterMinPrice = signal<number | undefined>(undefined);
+  protected readonly filterMaxPrice = signal<number | undefined>(undefined);
 
   protected readonly columns: TableColumn<ProductResponse>[] = [
     { key: 'code', label: 'Código', type: 'code' },
@@ -115,6 +126,34 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   load(): void {
     this.service.getAll().subscribe((data) => this.items.set(data));
+  }
+
+  applyFilters(): void {
+    const statusRaw = this.filterStatus();
+    this.service
+      .search({
+        name: this.filterName().trim() || undefined,
+        code: this.filterCode().trim() || undefined,
+        categoryId: this.filterCategoryId(),
+        typeId: this.filterTypeId(),
+        warehouseId: this.filterWarehouseId(),
+        status: statusRaw === '' ? undefined : statusRaw === 'true',
+        minPrice: this.filterMinPrice(),
+        maxPrice: this.filterMaxPrice(),
+      })
+      .subscribe((data) => this.items.set(data));
+  }
+
+  clearFilters(): void {
+    this.filterName.set('');
+    this.filterCode.set('');
+    this.filterCategoryId.set(undefined);
+    this.filterTypeId.set(undefined);
+    this.filterWarehouseId.set(undefined);
+    this.filterStatus.set('');
+    this.filterMinPrice.set(undefined);
+    this.filterMaxPrice.set(undefined);
+    this.load();
   }
 
   openCreate(): void {
