@@ -5,6 +5,112 @@
     subtitle="Administra tu catálogo, inventario, descuentos y operación desde un solo lugar."
   />
 
+  <!-- Top 5 Rankings -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Top 5 Productos más vendidos -->
+    <div class="anim-fade-up rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--accent-cta)]">
+            <lucide-icon [img]="TrophyIcon" [size]="19" />
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-cta)]">Reporte de Ventas</p>
+            <h2 class="text-base font-semibold text-[var(--text-primary)]">Top 5 — Más Vendidos</h2>
+          </div>
+        </div>
+        <a routerLink="/movements" class="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-cta)] transition-colors">
+          Ver historial
+        </a>
+      </div>
+
+      <div class="space-y-4">
+        @for (item of topProducts(); track item.productId; let idx = $index) {
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)]">
+                  {{ idx + 1 }}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-medium text-[var(--text-primary)] truncate">{{ item.productName }}</p>
+                  <p class="text-[11px] text-[var(--text-secondary)] truncate">
+                    {{ item.productCode }} · {{ item.categoryName || 'General' }}
+                  </p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs font-semibold text-[var(--text-primary)]">{{ item.totalUnitsSold }} uds.</p>
+                <p class="text-[11px] text-[var(--text-secondary)]">{{ formatCurrency(item.totalRevenue) }}</p>
+              </div>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-[var(--bg-surface)] overflow-hidden">
+              <div
+                class="h-full rounded-full bg-[var(--accent-cta)] transition-all duration-500"
+                [style.width.%]="getProductBarWidth(item.totalUnitsSold)"
+              ></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="py-8 text-center text-xs text-[var(--text-secondary)]">
+            Aún no hay ventas registradas para generar el Top 5 de productos.
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Top 5 Clientes frecuentes -->
+    <div class="anim-fade-up rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--accent-cta)]">
+            <lucide-icon [img]="CrownIcon" [size]="19" />
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-cta)]">Fidelización</p>
+            <h2 class="text-base font-semibold text-[var(--text-primary)]">Top 5 — Clientes Frecuentes</h2>
+          </div>
+        </div>
+        <a routerLink="/users" class="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-cta)] transition-colors">
+          Ver usuarios
+        </a>
+      </div>
+
+      <div class="space-y-4">
+        @for (customer of topCustomers(); track customer.userId; let idx = $index) {
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)]">
+                  {{ idx + 1 }}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-medium text-[var(--text-primary)] truncate">{{ customer.userName }}</p>
+                  <p class="text-[11px] text-[var(--text-secondary)] truncate">{{ customer.userEmail }}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs font-semibold text-[var(--text-primary)]">{{ customer.purchaseCount }} compra(s)</p>
+                <p class="text-[11px] text-[var(--text-secondary)]">{{ formatCurrency(customer.totalSpent) }}</p>
+              </div>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-[var(--bg-surface)] overflow-hidden">
+              <div
+                class="h-full rounded-full bg-[var(--brand-primary)] transition-all duration-500"
+                [style.width.%]="getCustomerBarWidth(customer.purchaseCount)"
+              ></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="py-8 text-center text-xs text-[var(--text-secondary)]">
+            Aún no hay compras registradas para generar el Top 5 de clientes.
+          </p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Accesos rápidos a módulos -->
   <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
     @for (card of moduleCards; track card.route) {
       <a
@@ -26,10 +132,7 @@
           <p class="text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             {{ card.tag }}
           </p>
-          <div class="mt-1 flex items-baseline justify-between">
-            <h2 class="text-lg font-semibold text-[var(--text-primary)]">{{ card.title }}</h2>
-            <span class="text-2xl font-semibold text-[var(--text-primary)]">{{ card.count }}</span>
-          </div>
+          <h2 class="mt-1 text-lg font-semibold text-[var(--text-primary)]">{{ card.title }}</h2>
           <p class="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
             {{ card.description }}
           </p>
@@ -42,7 +145,7 @@
     <div>
       <h3 class="text-sm font-semibold text-[var(--text-primary)]">Vitrina Pública de Tienda</h3>
       <p class="mt-1 text-sm text-[var(--text-secondary)]">
-        Revisa cómo ven los clientes el catálogo de productos, el carrito y el flujo de compra con inicio de sesión.
+        Revisa cómo ven los clientes el catálogo de productos, el carrito y el flujo de compra.
       </p>
     </div>
     <a

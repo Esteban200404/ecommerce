@@ -18,3 +18,21 @@ export interface MovementAuditResponse {
   description: string;
   createdAt: string;
 }
+
+export interface TopProductResponse {
+  productId: number;
+  productCode: string;
+  productName: string;
+  categoryName: string;
+  totalUnitsSold: number;
+  totalRevenue: number;
+}
+
+export interface TopCustomerResponse {
+  userId: number;
+  userName: string;
+  userEmail: string;
+  purchaseCount: number;
+  totalItemsBought: number;
+  totalSpent: number;
+}
