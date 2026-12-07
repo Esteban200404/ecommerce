@@ -2,7 +2,7 @@
   <app-page-header
     eyebrow="Catálogo"
     title="Productos"
-    subtitle="Administra referencias, relaciones de catálogo y rangos de stock."
+    subtitle="Administra referencias, precios, relaciones de catálogo e inventario por almacén."
     actionLabel="Nuevo producto"
     (actionClick)="openCreate()"
   />
@@ -10,7 +10,7 @@
   <app-data-table
     [columns]="columns"
     [data]="items()"
-    searchPlaceholder="Buscar por código, nombre o categoría..."
+    searchPlaceholder="Buscar por código o nombre..."
     emptyMessage="No se encontraron productos."
     (edit)="openEdit($event)"
     (delete)="deleteItem($event.id)"
@@ -19,14 +19,14 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar producto' : 'Nuevo producto'"
-      subtitle="Campos correspondientes a la entidad Products."
+      subtitle="Campos correspondientes a ProductRequest en /api/product."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
             <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Código</label>
-            <input type="text" formControlName="code" placeholder="PRD-005" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+            <input type="text" formControlName="code" placeholder="PRD-001" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
           </div>
           <div class="space-y-1.5">
             <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Nombre</label>
@@ -37,6 +37,17 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Descripción</label>
           <textarea rows="2" formControlName="description" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Precio</label>
+            <input type="number" step="0.01" min="0" formControlName="price" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">URL de foto (opcional)</label>
+            <input type="text" formControlName="photo" placeholder="https://..." class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -66,14 +77,25 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Stock Mínimo</label>
-            <input type="text" formControlName="minStock" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="space-y-1.5 sm:col-span-2">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Almacén</label>
+            <select formControlName="warehouseId" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none">
+              @for (w of warehouses(); track w.id) {
+                <option [ngValue]="w.id">{{ w.name }}</option>
+              }
+            </select>
           </div>
           <div class="space-y-1.5">
-            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Stock Máximo</label>
-            <input type="text" formControlName="maxStock" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Stock inicial</label>
+            <input type="number" min="0" formControlName="currentStock" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Min / Max</label>
+            <div class="flex gap-1.5">
+              <input type="text" formControlName="minstock" placeholder="Min" class="w-1/2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-2 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+              <input type="text" formControlName="maxstock" placeholder="Max" class="w-1/2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-2 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+            </div>
           </div>
         </div>
 

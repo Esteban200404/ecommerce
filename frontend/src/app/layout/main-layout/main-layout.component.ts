@@ -9,6 +9,7 @@ import {
   LucideAngularModule,
   Menu,
   Package2,
+  Percent,
   Ruler,
   Store,
   Tags,
@@ -60,6 +61,7 @@ export class MainLayoutComponent implements AfterViewInit, OnDestroy {
       label: 'Operación',
       items: [
         { label: 'Almacenes', route: '/warehouses', icon: Warehouse },
+        { label: 'Descuentos', route: '/discounts', icon: Percent },
         { label: 'Usuarios', route: '/users', icon: Users },
       ],
     },

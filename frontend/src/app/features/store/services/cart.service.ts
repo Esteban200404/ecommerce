@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { CartItem, StoreProduct } from '../models/store.model';
+import { ProductResponse } from '../../products/models/product.model';
+import { CartItem } from '../models/store.model';
 
 const CART_KEY = 'ecommerce_cart';
 
@@ -14,10 +15,10 @@ export class CartService {
   );
 
   readonly subtotal = computed(() =>
-    this._items().reduce((acc, item) => acc + item.product.price * item.quantity, 0)
+    this._items().reduce((acc, item) => acc + (Number(item.product.price) || 0) * item.quantity, 0)
   );
 
-  add(product: StoreProduct): void {
+  add(product: ProductResponse): void {
     const current = this._items();
     const existing = current.find((i) => i.product.id === product.id);
     if (existing) {
@@ -33,9 +34,7 @@ export class CartService {
       return;
     }
     this.persist(
-      this._items().map((i) =>
-        i.product.id === productId ? { ...i, quantity: Math.min(quantity, i.product.availableStock) } : i
-      )
+      this._items().map((i) => (i.product.id === productId ? { ...i, quantity } : i))
     );
   }
 

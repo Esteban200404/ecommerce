@@ -35,8 +35,8 @@ export class LoginPageComponent implements AfterViewInit, OnDestroy {
   protected readonly StoreIcon = Store;
 
   protected readonly form = this.fb.nonNullable.group({
-    email: ['admin@ecommerce.com', [Validators.required, Validators.email]],
-    password: ['123456', [Validators.required, Validators.minLength(4)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(4)]],
   });
 
   ngAfterViewInit(): void {
