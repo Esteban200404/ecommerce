@@ -2,13 +2,7 @@
   <header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
       <a routerLink="/store" class="flex items-center gap-3">
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[#FDFDFB]">
-          <lucide-icon [img]="BrandIcon" [size]="18" />
-        </div>
-        <div>
-          <p class="text-sm font-semibold tracking-wide">ATELIER STORE</p>
-          <p class="text-[11px] text-[var(--text-secondary)]">Colección Curada</p>
-        </div>
+        <img src="logo-core.jpg" alt="CORE" class="h-11 w-auto object-contain rounded-lg mix-blend-multiply" />
       </a>
 
       <div class="flex items-center gap-3">
@@ -101,15 +95,15 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="relative">
-            <lucide-icon [img]="SearchIcon" [size]="15" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <div class="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 focus-within:border-[var(--accent-cta)] transition-all">
+            <lucide-icon [img]="SearchIcon" [size]="15" class="shrink-0 text-[var(--text-secondary)]" />
             <input
               type="text"
               [value]="searchTerm()"
               (input)="searchTerm.set($any($event.target).value)"
               (keyup.enter)="applySearch()"
               placeholder="Buscar por nombre..."
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] pl-9 pr-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+              class="w-full min-w-0 bg-transparent py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:outline-none"
             />
           </div>
           <select
@@ -294,7 +288,7 @@
 
           @if (!authService.isAuthenticated() && cart.totalItems() > 0) {
             <p class="text-xs text-[var(--text-secondary)]">
-              Al continuar te pediremos iniciar sesión para registrar tu compra en <code>/api/movement/buy</code>.
+              Al continuar te pediremos iniciar sesión para confirmar tu compra.
             </p>
           }
 
@@ -315,7 +309,7 @@
   @if (checkoutModalOpen()) {
     <app-modal
       [title]="lastOrder() ? 'Compra registrada' : 'Confirmar compra'"
-      [subtitle]="lastOrder() ? (lastOrder()?.message || 'Movimiento procesado por /api/movement/buy.') : 'Revisa el resumen antes de enviar la orden.'"
+      [subtitle]="lastOrder() ? (lastOrder()?.message || 'Tu pedido ha sido confirmado exitosamente.') : 'Revisa el resumen antes de enviar la orden.'"
       (closed)="closeCheckoutModal()"
     >
       @if (lastOrder(); as order) {

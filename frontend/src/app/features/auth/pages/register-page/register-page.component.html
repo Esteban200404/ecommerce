@@ -5,12 +5,10 @@
     <div class="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[var(--accent-cta)]/15 blur-3xl pointer-events-none"></div>
 
     <div class="reg-brand relative z-10 flex items-center gap-3">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-cta)] text-white">
-        <lucide-icon [img]="BrandIcon" [size]="20" />
-      </div>
+      <img src="favicon.jpg" alt="CORE" class="h-10 w-10 rounded-xl object-cover shadow-sm" />
       <div>
-        <p class="text-sm font-semibold tracking-wide">ATELIER COMMERCE</p>
-        <p class="text-xs text-white/60">Nueva Cuenta</p>
+        <p class="text-sm font-semibold tracking-[0.18em]">CORE</p>
+        <p class="text-xs text-white/60">Lo esencial para tu día a día</p>
       </div>
     </div>
 
@@ -27,19 +25,16 @@
     </div>
 
     <div class="reg-brand relative z-10 flex items-center justify-between text-xs text-white/50 border-t border-white/10 pt-6">
-      <span>Spring Boot + Angular 19</span>
-      <span>Registro Seguro</span>
+      <span>CORE · Lo esencial para tu día a día</span>
+      <span>© 2026</span>
     </div>
   </section>
 
   <!-- Formulario de registro -->
   <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-12">
     <div class="w-full max-w-md space-y-7">
-      <div class="reg-stagger lg:hidden flex items-center gap-3 mb-2">
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-white">
-          <lucide-icon [img]="BrandIcon" [size]="18" />
-        </div>
-        <span class="text-sm font-semibold tracking-wide text-[var(--text-primary)]">ATELIER COMMERCE</span>
+      <div class="reg-stagger flex items-center justify-center lg:justify-start">
+        <img src="logo-core.jpg" alt="CORE" class="h-14 w-auto object-contain rounded-lg mix-blend-multiply" />
       </div>
 
       <div class="reg-stagger space-y-2">
@@ -59,14 +54,14 @@
           <label for="name" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             Nombre completo
           </label>
-          <div class="relative">
-            <lucide-icon [img]="UserIcon" [size]="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <div class="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 focus-within:border-[var(--accent-cta)] focus-within:bg-[var(--bg-primary)] transition-all">
+            <lucide-icon [img]="UserIcon" [size]="16" class="shrink-0 text-[var(--text-secondary)]" />
             <input
               id="name"
               type="text"
               formControlName="name"
               placeholder="Tu nombre"
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pl-10 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none transition-all"
+              class="w-full min-w-0 bg-transparent py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:outline-none"
             />
           </div>
         </div>
@@ -75,14 +70,14 @@
           <label for="email" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             Correo electrónico
           </label>
-          <div class="relative">
-            <lucide-icon [img]="MailIcon" [size]="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <div class="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 focus-within:border-[var(--accent-cta)] focus-within:bg-[var(--bg-primary)] transition-all">
+            <lucide-icon [img]="MailIcon" [size]="16" class="shrink-0 text-[var(--text-secondary)]" />
             <input
               id="email"
               type="email"
               formControlName="email"
               placeholder="correo@ejemplo.com"
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pl-10 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none transition-all"
+              class="w-full min-w-0 bg-transparent py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:outline-none"
             />
           </div>
         </div>
@@ -91,19 +86,19 @@
           <label for="password" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             Contraseña
           </label>
-          <div class="relative">
-            <lucide-icon [img]="LockIcon" [size]="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <div class="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 focus-within:border-[var(--accent-cta)] focus-within:bg-[var(--bg-primary)] transition-all">
+            <lucide-icon [img]="LockIcon" [size]="16" class="shrink-0 text-[var(--text-secondary)]" />
             <input
               id="password"
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               placeholder="Mínimo 6 caracteres"
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pl-10 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none transition-all"
+              class="w-full min-w-0 bg-transparent py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:outline-none"
             />
             <button
               type="button"
               (click)="showPassword.set(!showPassword())"
-              class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              class="shrink-0 p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               <lucide-icon [img]="showPassword() ? EyeOffIcon : EyeIcon" [size]="16" />
             </button>
@@ -114,14 +109,14 @@
           <label for="confirmPassword" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
             Confirmar contraseña
           </label>
-          <div class="relative">
-            <lucide-icon [img]="LockIcon" [size]="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+          <div class="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 focus-within:border-[var(--accent-cta)] focus-within:bg-[var(--bg-primary)] transition-all">
+            <lucide-icon [img]="LockIcon" [size]="16" class="shrink-0 text-[var(--text-secondary)]" />
             <input
               id="confirmPassword"
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="confirmPassword"
               placeholder="Repite tu contraseña"
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pl-10 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none transition-all"
+              class="w-full min-w-0 bg-transparent py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:outline-none"
             />
           </div>
           @if (passwordsMismatch()) {

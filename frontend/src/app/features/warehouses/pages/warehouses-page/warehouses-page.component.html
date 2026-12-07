@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar almacén' : 'Nuevo almacén'"
-      subtitle="Campos correspondientes a la entidad Warehouse."
+      subtitle="Completa los datos del almacén."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">

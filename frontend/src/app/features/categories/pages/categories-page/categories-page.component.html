@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar categoría' : 'Nueva categoría'"
-      subtitle="Completa los campos de la entidad Category."
+      subtitle="Completa los datos de la categoría."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">

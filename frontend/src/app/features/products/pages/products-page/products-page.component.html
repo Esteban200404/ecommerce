@@ -114,7 +114,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar producto' : 'Nuevo producto'"
-      subtitle="Campos correspondientes a ProductRequest en /api/product."
+      subtitle="Completa los datos del producto y su inventario inicial."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
