@@ -15,8 +15,10 @@ import {
 } from 'lucide-angular';
 import { AnimationService } from '../../../../core/services/animation.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
-import { PurchaseMovementResponse, StoreProduct } from '../../models/store.model';
+import { ProductResponse } from '../../../products/models/product.model';
+import { MovementResponse } from '../../models/store.model';
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
 
@@ -30,21 +32,22 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly authService = inject(AuthService);
   protected readonly cart = inject(CartService);
   private readonly checkoutService = inject(CheckoutService);
+  private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly animation = inject(AnimationService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private gsapCtx?: gsap.Context;
 
-  protected readonly products = signal<StoreProduct[]>([]);
+  protected readonly products = signal<ProductResponse[]>([]);
   protected readonly selectedCategory = signal('Todos');
   protected readonly searchTerm = signal('');
   protected readonly checkoutModalOpen = signal(false);
-  protected readonly checkoutNote = signal('');
-  protected readonly lastOrder = signal<PurchaseMovementResponse | null>(null);
+  protected readonly submitting = signal(false);
+  protected readonly lastOrder = signal<MovementResponse | null>(null);
 
   protected readonly categories = computed(() => {
-    const unique = new Set(this.products().map((p) => p.categoryName));
+    const unique = new Set(this.products().map((p) => p.category?.name || 'General'));
     return ['Todos', ...Array.from(unique)];
   });
 
@@ -52,7 +55,8 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
     const cat = this.selectedCategory();
     const term = this.searchTerm().trim().toLowerCase();
     return this.products().filter((p) => {
-      const matchesCat = cat === 'Todos' || p.categoryName === cat;
+      const catName = p.category?.name || 'General';
+      const matchesCat = cat === 'Todos' || catName === cat;
       const matchesTerm =
         !term ||
         p.name.toLowerCase().includes(term) ||
@@ -76,7 +80,6 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.checkoutService.getCatalog().subscribe((items) => this.products.set(items));
 
-    // Si regresa del login tras pulsar comprar, abre automáticamente la confirmación
     if (
       this.route.snapshot.queryParamMap.get('checkout') === 'true' &&
       this.authService.isAuthenticated() &&
@@ -95,7 +98,7 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gsapCtx?.revert();
   }
 
-  protected addToCart(product: StoreProduct): void {
+  protected addToCart(product: ProductResponse): void {
     this.cart.add(product);
     this.cart.drawerOpen.set(true);
   }
@@ -113,26 +116,23 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected confirmPurchase(): void {
-    const user = this.authService.currentUser();
-    if (!user) return;
+    this.submitting.set(true);
+    const payload = this.cart.items().map((i) => ({
+      productId: i.product.id,
+      quantity: i.quantity,
+    }));
 
-    this.checkoutService
-      .registerPurchase({
-        userId: user.id,
-        movementType: 'SALE',
-        notes: this.checkoutNote().trim() || undefined,
-        total: this.cart.subtotal(),
-        items: this.cart.items().map((i) => ({
-          productId: i.product.id,
-          quantity: i.quantity,
-          unitPrice: i.product.price,
-        })),
-      })
-      .subscribe((response) => {
+    this.checkoutService.buy(payload).subscribe({
+      next: (response) => {
+        this.submitting.set(false);
         this.lastOrder.set(response);
-        this.checkoutNote.set('');
         this.cart.clear();
-      });
+        this.notifications.success('Compra registrada correctamente');
+      },
+      error: () => {
+        this.submitting.set(false);
+      },
+    });
   }
 
   protected closeCheckoutModal(): void {
@@ -140,11 +140,11 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.lastOrder.set(null);
   }
 
-  protected formatCurrency(value: number): string {
+  protected formatCurrency(value: number | undefined): string {
     return new Intl.NumberFormat('es-CO', {
       style: 'currency',
       currency: 'COP',
       maximumFractionDigits: 0,
-    }).format(value);
+    }).format(Number(value) || 0);
   }
 }

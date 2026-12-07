@@ -19,7 +19,7 @@
   @if (modalOpen()) {
     <app-modal
       [title]="editingId() ? 'Editar usuario' : 'Nuevo usuario'"
-      subtitle="Campos correspondientes al módulo User."
+      subtitle="Campos correspondientes a UserRequest en /api/users."
       (closed)="closeModal()"
     >
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
@@ -32,15 +32,20 @@
           <input type="email" formControlName="email" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
         </div>
         <div class="space-y-1.5">
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+            Contraseña {{ editingId() ? '(dejar vacío para no cambiar)' : '' }}
+          </label>
+          <input type="password" formControlName="password" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none" />
+        </div>
+        <div class="space-y-1.5">
           <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">Rol</label>
           <select formControlName="role" class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none">
-            <option value="ADMIN">ADMIN</option>
-            <option value="OPERATOR">OPERATOR</option>
-            <option value="VIEWER">VIEWER</option>
+            <option value="ADMIN">ADMIN (Administrador)</option>
+            <option value="DEFAULT">DEFAULT (Por defecto)</option>
           </select>
         </div>
         <label class="flex items-center gap-2.5 text-sm text-[var(--text-primary)] cursor-pointer select-none">
-          <input type="checkbox" formControlName="status" class="h-4 w-4 accent-[var(--accent-cta)] rounded" />
+          <input type="checkbox" formControlName="active" class="h-4 w-4 accent-[var(--accent-cta)] rounded" />
           <span>Usuario activo</span>
         </label>
         <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border-subtle)]">

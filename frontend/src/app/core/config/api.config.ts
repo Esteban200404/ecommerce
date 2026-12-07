@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  baseUrl: '', // Usa proxy.conf.json en desarrollo (http://localhost:8080)
+  baseUrl: '/api', // Redirigido por proxy.conf.json hacia http://localhost:8080/api
   endpoints: {
     auth: '/auth',
     users: '/users',
@@ -7,6 +7,8 @@ export const API_CONFIG = {
     warehouses: '/warehouses',
     types: '/types',
     unitMeasurements: '/unit',
-    products: '/products',
+    products: '/product',
+    discounts: '/discount',
+    movements: '/movement',
   },
 } as const;

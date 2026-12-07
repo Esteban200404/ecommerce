@@ -1,5 +1,4 @@
 <div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-  <!-- Navbar pública -->
   <header class="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
       <a routerLink="/store" class="flex items-center gap-3">
@@ -48,7 +47,6 @@
     </div>
   </header>
 
-  <!-- Hero editorial -->
   <section class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/55">
     <div class="max-w-7xl mx-auto px-6 sm:px-10 py-12 sm:py-16">
       <p class="anim-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cta)]">
@@ -61,7 +59,6 @@
         Explora los productos disponibles, arma tu carrito y al finalizar la compra inicia sesión para registrar el movimiento.
       </p>
 
-      <!-- Filtros -->
       <div class="anim-fade-up mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2">
           @for (cat of categories(); track cat) {
@@ -94,27 +91,28 @@
     </div>
   </section>
 
-  <!-- Grilla de productos -->
   <main class="max-w-7xl mx-auto px-6 sm:px-10 py-10">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       @for (product of filteredProducts(); track product.id) {
         <article class="anim-fade-up group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] overflow-hidden transition-all duration-300 hover:border-[var(--accent-cta)]/60 hover:-translate-y-1 hover:shadow-lg">
-          <!-- Visual placeholder minimalista -->
           <div class="h-44 bg-[var(--bg-surface)] p-5 flex flex-col justify-between relative overflow-hidden">
-            <div class="flex items-center justify-between">
+            @if (product.photo) {
+              <img [src]="product.photo" [alt]="product.name" class="absolute inset-0 h-full w-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500" />
+            }
+            <div class="relative z-10 flex items-center justify-between">
               <span class="rounded-full bg-[var(--bg-primary)]/90 border border-[var(--border-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
-                {{ product.categoryName }}
+                {{ product.category?.name || 'General' }}
               </span>
-              <span class="font-mono text-[11px] font-semibold text-[var(--accent-cta)]">
+              <span class="rounded-full bg-[var(--bg-primary)]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-cta)]">
                 {{ product.code }}
               </span>
             </div>
-            <div class="flex items-end justify-between">
-              <span class="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
-                {{ product.typeName }}
+            <div class="relative z-10 flex items-end justify-between">
+              <span class="rounded bg-[var(--bg-primary)]/85 px-2 py-0.5 text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {{ product.type?.name || 'Producto' }}
               </span>
-              <span class="text-[11px] text-[var(--text-secondary)]">
-                Stock: {{ product.availableStock }} {{ product.unitMeasurementName }}
+              <span class="rounded bg-[var(--bg-primary)]/85 px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                {{ product.unitMeasurement?.abbreviation || product.unitMeasurement?.name || '' }}
               </span>
             </div>
           </div>
@@ -146,13 +144,12 @@
         </article>
       } @empty {
         <div class="col-span-full py-16 text-center text-sm text-[var(--text-secondary)]">
-          No encontramos productos que coincidan con tu búsqueda.
+          No hay productos disponibles en el catálogo.
         </div>
       }
     </div>
   </main>
 
-  <!-- Drawer del Carrito -->
   @if (cart.drawerOpen()) {
     <div class="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[2px]" (click)="cart.drawerOpen.set(false)">
       <aside
@@ -179,7 +176,7 @@
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-[var(--text-primary)] truncate">{{ item.product.name }}</p>
                 <p class="text-xs text-[var(--text-secondary)] mt-0.5">
-                  {{ formatCurrency(item.product.price) }} · {{ item.product.unitMeasurementName }}
+                  {{ formatCurrency(item.product.price) }} · {{ item.product.unitMeasurement?.name || 'Unidad' }}
                 </p>
                 <div class="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2 py-1">
                   <button
@@ -202,7 +199,7 @@
 
               <div class="text-right">
                 <p class="text-sm font-semibold text-[var(--text-primary)]">
-                  {{ formatCurrency(item.product.price * item.quantity) }}
+                  {{ formatCurrency((item.product.price || 0) * item.quantity) }}
                 </p>
                 <button
                   type="button"
@@ -223,13 +220,13 @@
 
         <div class="p-6 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 space-y-4">
           <div class="flex items-center justify-between text-sm">
-            <span class="text-[var(--text-secondary)]">Total estimado</span>
+            <span class="text-[var(--text-secondary)]">Subtotal estimado</span>
             <span class="text-xl font-semibold text-[var(--text-primary)]">{{ formatCurrency(cart.subtotal()) }}</span>
           </div>
 
           @if (!authService.isAuthenticated() && cart.totalItems() > 0) {
             <p class="text-xs text-[var(--text-secondary)]">
-              Al continuar te pediremos iniciar sesión para registrar tu compra.
+              Al continuar te pediremos iniciar sesión para registrar tu compra en <code>/api/movement/buy</code>.
             </p>
           }
 
@@ -247,25 +244,41 @@
     </div>
   }
 
-  <!-- Modal de Confirmación de Compra / Registro de Movimiento -->
   @if (checkoutModalOpen()) {
     <app-modal
-      [title]="lastOrder() ? 'Movimiento registrado' : 'Confirmar compra'"
-      [subtitle]="lastOrder() ? 'Simulación lista para conectar con tu entidad de movimientos.' : 'Revisa el resumen antes de registrar la compra.'"
+      [title]="lastOrder() ? 'Compra registrada' : 'Confirmar compra'"
+      [subtitle]="lastOrder() ? (lastOrder()?.message || 'Movimiento procesado por /api/movement/buy.') : 'Revisa el resumen antes de enviar la orden.'"
       (closed)="closeCheckoutModal()"
     >
       @if (lastOrder(); as order) {
-        <div class="space-y-5 text-center py-2">
-          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EFECE6] text-[var(--accent-cta)]">
-            <lucide-icon [img]="CheckIcon" [size]="24" />
+        <div class="space-y-5 py-2">
+          <div class="text-center">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EFECE6] text-[var(--accent-cta)]">
+              <lucide-icon [img]="CheckIcon" [size]="24" />
+            </div>
+            <h3 class="mt-3 text-xl font-semibold text-[var(--text-primary)]">¡Compra exitosa!</h3>
+            @if (order.message) {
+              <p class="mt-1 text-xs text-[var(--text-secondary)]">{{ order.message }}</p>
+            }
           </div>
-          <div>
-            <p class="text-xs uppercase tracking-widest text-[var(--accent-cta)] font-semibold">{{ order.reference }}</p>
-            <h3 class="mt-1 text-xl font-semibold text-[var(--text-primary)]">¡Compra confirmada!</h3>
-            <p class="mt-1 text-sm text-[var(--text-secondary)]">
-              Se registró el movimiento por {{ order.itemsCount }} artículo(s) — Total {{ formatCurrency(order.total) }}.
-            </p>
+
+          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-4 space-y-2 text-sm">
+            <div class="flex justify-between text-xs text-[var(--text-secondary)]">
+              <span>Subtotal</span>
+              <span>{{ formatCurrency(order.subtotal) }}</span>
+            </div>
+            @if (order.discountAmount > 0) {
+              <div class="flex justify-between text-xs text-[var(--accent-cta)]">
+                <span>Descuento ({{ order.discountPercentage }}%)</span>
+                <span>-{{ formatCurrency(order.discountAmount) }}</span>
+              </div>
+            }
+            <div class="flex justify-between pt-2 border-t border-[var(--border-subtle)] font-semibold">
+              <span>Total pagado</span>
+              <span>{{ formatCurrency(order.totalPrice) }}</span>
+            </div>
           </div>
+
           <button
             type="button"
             (click)="closeCheckoutModal()"
@@ -286,22 +299,9 @@
               <span class="font-medium text-[var(--text-primary)]">{{ cart.totalItems() }}</span>
             </div>
             <div class="flex justify-between pt-2 border-t border-[var(--border-subtle)] font-semibold">
-              <span>Total a registrar</span>
+              <span>Subtotal (descuentos aplicados en servidor)</span>
               <span>{{ formatCurrency(cart.subtotal()) }}</span>
             </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-secondary)]">
-              Nota del movimiento (opcional)
-            </label>
-            <textarea
-              rows="2"
-              [value]="checkoutNote()"
-              (input)="checkoutNote.set($any($event.target).value)"
-              placeholder="Ej. Entrega en horario de oficina..."
-              class="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-3.5 py-2.5 text-sm focus:border-[var(--accent-cta)] focus:bg-[var(--bg-primary)] focus:outline-none"
-            ></textarea>
           </div>
 
           <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border-subtle)]">
@@ -314,10 +314,11 @@
             </button>
             <button
               type="button"
+              [disabled]="submitting()"
               (click)="confirmPurchase()"
-              class="rounded-xl bg-[var(--accent-cta)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-cta-hover)] cursor-pointer"
+              class="rounded-xl bg-[var(--accent-cta)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-cta-hover)] disabled:opacity-50 cursor-pointer"
             >
-              Registrar compra
+              {{ submitting() ? 'Procesando...' : 'Registrar compra' }}
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AnimationService } from '../../../../core/services/animation.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { DataTableComponent } from '../../../../shared/components/data-table/data-table.component';
 import { TableColumn } from '../../../../shared/components/data-table/table-column.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
@@ -11,7 +12,9 @@ import { TypeResponse } from '../../../types/models/type.model';
 import { TypeService } from '../../../types/services/type.service';
 import { UnitMeasurementResponse } from '../../../unit-measurements/models/unit-measurement.model';
 import { UnitMeasurementService } from '../../../unit-measurements/services/unit-measurement.service';
-import { ProductResponse } from '../../models/product.model';
+import { WarehouseResponse } from '../../../warehouses/models/warehouse.model';
+import { WarehouseService } from '../../../warehouses/services/warehouse.service';
+import { ProductRequest, ProductResponse } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
 
 @Component({
@@ -25,6 +28,8 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly categoryService = inject(CategoryService);
   private readonly typeService = inject(TypeService);
   private readonly unitService = inject(UnitMeasurementService);
+  private readonly warehouseService = inject(WarehouseService);
+  private readonly notifications = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
   private readonly animation = inject(AnimationService);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -34,19 +39,38 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly categories = signal<CategoryResponse[]>([]);
   protected readonly types = signal<TypeResponse[]>([]);
   protected readonly units = signal<UnitMeasurementResponse[]>([]);
+  protected readonly warehouses = signal<WarehouseResponse[]>([]);
   protected readonly modalOpen = signal(false);
   protected readonly editingId = signal<number | null>(null);
 
   protected readonly columns: TableColumn<ProductResponse>[] = [
     { key: 'code', label: 'Código', type: 'code' },
     { key: 'name', label: 'Producto', type: 'stacked', subKey: 'description' },
-    { key: 'categoryName', label: 'Categoría / Tipo', type: 'stacked', subKey: 'typeName' },
-    { key: 'unitMeasurementName', label: 'Unidad' },
     {
-      key: 'minStock',
-      label: 'Stock Min / Max',
+      key: 'category',
+      label: 'Categoría / Tipo',
+      formatter: (row) => `${row.category?.name ?? '—'} · ${row.type?.name ?? '—'}`,
+    },
+    {
+      key: 'unitMeasurement',
+      label: 'Unidad',
+      formatter: (row) => row.unitMeasurement?.abbreviation || row.unitMeasurement?.name || '—',
+    },
+    {
+      key: 'price',
+      label: 'Precio',
       type: 'bold',
-      formatter: (row) => `${row.minStock} / ${row.maxStock}`,
+      formatter: (row) =>
+        new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'COP',
+          maximumFractionDigits: 0,
+        }).format(Number(row.price) || 0),
+    },
+    {
+      key: 'minstock',
+      label: 'Stock Min / Max',
+      formatter: (row) => `${row.minstock ?? 0} / ${row.maxstock ?? 0}`,
     },
     { key: 'status', label: 'Estado', type: 'status' },
   ];
@@ -55,11 +79,15 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
     code: ['', [Validators.required]],
     name: ['', [Validators.required]],
     description: ['', [Validators.required]],
-    categoryId: [1, [Validators.required]],
-    typeId: [1, [Validators.required]],
-    unitMeasurementId: [1, [Validators.required]],
-    minStock: ['5', [Validators.required]],
-    maxStock: ['50', [Validators.required]],
+    categoryId: [0, [Validators.required, Validators.min(1)]],
+    typeId: [0, [Validators.required, Validators.min(1)]],
+    unitMeasurementId: [0, [Validators.required, Validators.min(1)]],
+    warehouseId: [0],
+    currentStock: [10, [Validators.min(0)]],
+    minstock: ['5', [Validators.required]],
+    maxstock: ['50', [Validators.required]],
+    price: [0, [Validators.required, Validators.min(0)]],
+    photo: [''],
     status: [true],
   });
 
@@ -67,6 +95,7 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.categoryService.getAll().subscribe((c) => this.categories.set(c));
     this.typeService.getAll().subscribe((t) => this.types.set(t));
     this.unitService.getAll().subscribe((u) => this.units.set(u));
+    this.warehouseService.getAll().subscribe((w) => this.warehouses.set(w));
     this.load();
   }
 
@@ -88,11 +117,15 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
       code: '',
       name: '',
       description: '',
-      categoryId: this.categories()[0]?.id ?? 1,
-      typeId: this.types()[0]?.id ?? 1,
-      unitMeasurementId: this.units()[0]?.id ?? 1,
-      minStock: '5',
-      maxStock: '50',
+      categoryId: this.categories()[0]?.id ?? 0,
+      typeId: this.types()[0]?.id ?? 0,
+      unitMeasurementId: this.units()[0]?.id ?? 0,
+      warehouseId: this.warehouses()[0]?.id ?? 0,
+      currentStock: 10,
+      minstock: '5',
+      maxstock: '50',
+      price: 0,
+      photo: '',
       status: true,
     });
     this.modalOpen.set(true);
@@ -104,11 +137,15 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
       code: item.code,
       name: item.name,
       description: item.description,
-      categoryId: item.categoryId,
-      typeId: item.typeId,
-      unitMeasurementId: item.unitMeasurementId,
-      minStock: item.minStock,
-      maxStock: item.maxStock,
+      categoryId: item.category?.id ?? 0,
+      typeId: item.type?.id ?? 0,
+      unitMeasurementId: item.unitMeasurement?.id ?? 0,
+      warehouseId: this.warehouses()[0]?.id ?? 0,
+      currentStock: 0,
+      minstock: item.minstock,
+      maxstock: item.maxstock,
+      price: Number(item.price) || 0,
+      photo: item.photo ?? '',
       status: item.status,
     });
     this.modalOpen.set(true);
@@ -120,21 +157,37 @@ export class ProductsPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   save(): void {
     if (this.form.invalid) return;
-    const payload = this.form.getRawValue();
-    const labels = {
-      categoryName: this.categories().find((c) => c.id === payload.categoryId)?.name ?? '',
-      typeName: this.types().find((t) => t.id === payload.typeId)?.name ?? '',
-      unitMeasurementName: this.units().find((u) => u.id === payload.unitMeasurementId)?.name ?? '',
-    };
+    const raw = this.form.getRawValue();
     const id = this.editingId();
-    const req$ = id ? this.service.update(id, payload, labels) : this.service.create(payload, labels);
+    const payload: ProductRequest = {
+      id: id ?? undefined,
+      code: raw.code,
+      name: raw.name,
+      description: raw.description,
+      typeId: raw.typeId,
+      categoryId: raw.categoryId,
+      unitMeasurementId: raw.unitMeasurementId,
+      minstock: raw.minstock,
+      maxstock: raw.maxstock,
+      price: raw.price,
+      photo: raw.photo,
+      status: raw.status,
+      productWarehouseRequests: raw.warehouseId
+        ? [{ warehouseId: raw.warehouseId, currentStock: raw.currentStock, commitedStock: 0 }]
+        : [],
+    };
+    const req$ = id ? this.service.update(id, payload) : this.service.create(payload);
     req$.subscribe(() => {
+      this.notifications.success(id ? 'Producto actualizado' : 'Producto creado');
       this.closeModal();
       this.load();
     });
   }
 
   deleteItem(id: number): void {
-    this.service.delete(id).subscribe(() => this.load());
+    this.service.delete(id).subscribe(() => {
+      this.notifications.success('Producto eliminado');
+      this.load();
+    });
   }
 }
