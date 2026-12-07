@@ -7,10 +7,12 @@ import com.prueba.ecomerce.Product.Application.Service.CreateImpl.ProductCreateM
 import com.prueba.ecomerce.Product.Domain.Entity.Products;
 import com.prueba.ecomerce.Product.Domain.Mapper.ProductMapper;
 import com.prueba.ecomerce.Product.Domain.Repository.ProductRepository;
+import com.prueba.ecomerce.Product.Domain.Repository.ProductSpecification;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -37,8 +39,27 @@ public class ProductService {
     }
 
     public List<ProductResponse> getAll(){
-        List<Products> categories = productRepository.findAll();
-        return productMapper.toResponses(categories);
+        List<Products> products = productRepository.findAll();
+        return productMapper.toResponses(products);
+    }
+
+    public List<ProductResponse> search(
+            String name,
+            String code,
+            Long categoryId,
+            Long typeId,
+            Long unitMeasurementId,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Boolean status,
+            Long warehouseId
+    ) {
+        List<Products> products = productRepository.findAll(
+                ProductSpecification.filterBy(
+                        name, code, categoryId, typeId, unitMeasurementId, minPrice, maxPrice, status, warehouseId
+                )
+        );
+        return productMapper.toResponses(products);
     }
 
     public void delete(Long id){

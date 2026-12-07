@@ -3,6 +3,7 @@ package com.prueba.ecomerce.Warehouse.Application.Controller;
 import com.prueba.ecomerce.Warehouse.Application.DTO.WarehouseRequest;
 import com.prueba.ecomerce.Warehouse.Application.DTO.WarehouseResponse;
 import com.prueba.ecomerce.Warehouse.Application.Service.WarehouseService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/warehouses")
 @RequiredArgsConstructor
+@Tag(name = "Warehouses", description = "Gestión de almacenes y bodegas")
 public class WarehouseController {
     private final WarehouseService warehouseService;
 

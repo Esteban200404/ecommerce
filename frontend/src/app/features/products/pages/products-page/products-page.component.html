@@ -7,6 +7,101 @@
     (actionClick)="openCreate()"
   />
 
+  <!-- Filtros avanzados (GET /api/product/search) -->
+  <section class="anim-fade-up rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-4 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <input
+        type="text"
+        [value]="filterName()"
+        (input)="filterName.set($any($event.target).value)"
+        placeholder="Nombre del producto..."
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      />
+      <input
+        type="text"
+        [value]="filterCode()"
+        (input)="filterCode.set($any($event.target).value)"
+        placeholder="Código (ej. PRD-001)..."
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      />
+      <select
+        [value]="filterCategoryId() ?? ''"
+        (change)="filterCategoryId.set($any($event.target).value ? +$any($event.target).value : undefined)"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      >
+        <option value="">Todas las categorías</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+      <select
+        [value]="filterTypeId() ?? ''"
+        (change)="filterTypeId.set($any($event.target).value ? +$any($event.target).value : undefined)"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      >
+        <option value="">Todos los tipos</option>
+        @for (t of types(); track t.id) {
+          <option [value]="t.id">{{ t.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+      <select
+        [value]="filterWarehouseId() ?? ''"
+        (change)="filterWarehouseId.set($any($event.target).value ? +$any($event.target).value : undefined)"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      >
+        <option value="">Todos los almacenes</option>
+        @for (w of warehouses(); track w.id) {
+          <option [value]="w.id">{{ w.name }}</option>
+        }
+      </select>
+      <select
+        [value]="filterStatus()"
+        (change)="filterStatus.set($any($event.target).value)"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      >
+        <option value="">Todos los estados</option>
+        <option value="true">Activos</option>
+        <option value="false">Inactivos</option>
+      </select>
+      <input
+        type="number"
+        min="0"
+        [value]="filterMinPrice() ?? ''"
+        (input)="filterMinPrice.set($any($event.target).value ? +$any($event.target).value : undefined)"
+        placeholder="Precio mínimo"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      />
+      <input
+        type="number"
+        min="0"
+        [value]="filterMaxPrice() ?? ''"
+        (input)="filterMaxPrice.set($any($event.target).value ? +$any($event.target).value : undefined)"
+        placeholder="Precio máximo"
+        class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs focus:border-[var(--accent-cta)] focus:outline-none"
+      />
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="applyFilters()"
+          class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-cta)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--accent-cta-hover)] transition-colors cursor-pointer"
+        >
+          <lucide-icon [img]="FilterIcon" [size]="13" />
+          <span>Filtrar</span>
+        </button>
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        >
+          Limpiar
+        </button>
+      </div>
+    </div>
+  </section>
+
   <app-data-table
     [columns]="columns"
     [data]="items()"

@@ -4,6 +4,7 @@ import com.prueba.ecomerce.Movement.Application.DTO.MovementAuditResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementRequest;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
 import com.prueba.ecomerce.Movement.Application.Service.MovementService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +14,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/movement")
 @RequiredArgsConstructor
+@Tag(name = "Movements", description = "Registro de compras, consulta por referencia e historial")
 public class MovementController {
 
     private final MovementService movementService;
