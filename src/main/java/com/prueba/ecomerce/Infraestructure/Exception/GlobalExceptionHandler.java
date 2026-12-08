@@ -1,6 +1,7 @@
 package com.prueba.ecomerce.Infraestructure.Exception;
 
 import com.prueba.ecomerce.Infraestructure.DTO.GlobalResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -30,6 +32,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<GlobalResponse<Void>> handleException(
             Exception ex) {
+        log.error("Error no controlado en la aplicación", ex);
 
         GlobalResponse<Void> response = GlobalResponse.<Void>builder()
                 .timestamp(LocalDateTime.now())

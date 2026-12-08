@@ -1,5 +1,6 @@
 package com.prueba.ecomerce.Movement.Application.Service.CreateImpl;
 
+import com.prueba.ecomerce.Infraestructure.Exception.CustomException;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementRequest;
 import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
 import com.prueba.ecomerce.Movement.Domain.Entity.Movement;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -39,22 +41,23 @@ public class CreateMovementWithProductsImpl implements MovementCreateMap{
             // 1. Buscar producto
             Products product = productsRepository.findById(item.productId())
                     .orElseThrow(() ->
-                            new RuntimeException(
+                            new CustomException(
                                     "Producto no encontrado: " + item.productId()
                             )
                     );
 
             // 2. Validar cantidad
             if (item.quantity() == null || item.quantity() <= 0) {
-                throw new RuntimeException("La cantidad debe ser mayor a cero");
+                throw new CustomException("La cantidad debe ser mayor a cero");
             }
 
             int remaining = item.quantity();
 
             // 3. Buscar almacenes del producto
-            List<ProductWarehouse> warehouses =
+            List<ProductWarehouse> warehouses = new ArrayList<>(
                     productWarehouseRepository
-                            .findAllByProducts_Id(item.productId());
+                            .findAllByProducts_Id(item.productId())
+            );
 
             // 4. Ordenar por disponibilidad descendente
             warehouses.sort(
@@ -106,7 +109,7 @@ public class CreateMovementWithProductsImpl implements MovementCreateMap{
 
             // 8. Validar disponibilidad total
             if (remaining > 0) {
-                throw new RuntimeException(
+                throw new CustomException(
                         "Stock insuficiente para el producto: "
                                 + product.getName()
                                 + ". Faltan: " + remaining
