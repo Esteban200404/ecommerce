@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { LucideAngularModule, RefreshCw } from 'lucide-angular';
 import { AnimationService } from '../../../../core/services/animation.service';
 import { DataTableComponent } from '../../../../shared/components/data-table/data-table.component';
@@ -21,23 +21,8 @@ export class AuditPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private gsapCtx?: gsap.Context;
 
   protected readonly items = signal<AuditResponse[]>([]);
-  protected readonly selectedAction = signal<string>('ALL');
   protected readonly selectedRecord = signal<AuditResponse | null>(null);
   protected readonly RefreshIcon = RefreshCw;
-
-  protected readonly actionFilters = computed(() => {
-    const base = new Set(['INSERT', 'UPDATE', 'DELETE']);
-    this.items().forEach((i) => {
-      if (i.action) base.add(i.action.toUpperCase());
-    });
-    return ['ALL', ...Array.from(base)];
-  });
-
-  protected readonly filteredItems = computed(() => {
-    const action = this.selectedAction();
-    if (action === 'ALL') return this.items();
-    return this.items().filter((i) => i.action?.toUpperCase() === action);
-  });
 
   protected readonly columns: TableColumn<AuditResponse>[] = [
     { key: 'id', label: 'ID', type: 'bold' },
@@ -59,14 +44,8 @@ export class AuditPageComponent implements OnInit, AfterViewInit, OnDestroy {
       formatter: (row) => (row.userId !== null && row.userId !== undefined ? `#${row.userId}` : 'Sistema'),
     },
     {
-      key: 'oldValues',
-      label: 'Old Values',
-      truncate: true,
-      formatter: (row) => row.oldValues || '—',
-    },
-    {
       key: 'newValues',
-      label: 'New Values',
+      label: 'Detalle Registrado',
       truncate: true,
       formatter: (row) => row.newValues || '—',
     },
