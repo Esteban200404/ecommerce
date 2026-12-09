@@ -4,6 +4,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'store', pathMatch: 'full' },
   {
     path: 'store',
     loadChildren: () => import('./features/store/store.routes').then((m) => m.STORE_ROUTES),
@@ -65,7 +66,6 @@ export const routes: Routes = [
         path: 'audit',
         loadChildren: () => import('./features/audit/audit.routes').then((m) => m.AUDIT_ROUTES),
       },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: 'store' },
