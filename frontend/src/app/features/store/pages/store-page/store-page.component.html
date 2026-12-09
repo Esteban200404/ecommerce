@@ -53,15 +53,37 @@
 
   <section class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/55">
     <div class="max-w-7xl mx-auto px-6 sm:px-10 py-12 sm:py-16">
-      <p class="anim-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cta)]">
-        Catálogo Público
-      </p>
-      <h1 class="anim-fade-up mt-2 text-3xl sm:text-5xl font-semibold tracking-tight max-w-2xl leading-tight">
-        Objetos diseñados para perdurar.
-      </h1>
-      <p class="anim-fade-up mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
-        Explora los productos disponibles, arma tu carrito y al finalizar la compra inicia sesión para registrar el movimiento.
-      </p>
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <p class="anim-fade-up text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-cta)]">
+            Catálogo Público
+          </p>
+          <h1 class="anim-fade-up mt-2 text-3xl sm:text-5xl font-semibold tracking-tight max-w-2xl leading-tight">
+            Objetos diseñados para perdurar.
+          </h1>
+          <p class="anim-fade-up mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+            Explora los productos disponibles, arma tu carrito o prueba un pedido aleatorio con 50% de descuento en promoción vigente.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          [disabled]="submitting() || randomOrderUsed()"
+          (click)="requestRandomOrder()"
+          class="anim-fade-up shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-cta)] px-5 py-3.5 text-sm font-medium text-white shadow-sm hover:bg-[var(--accent-cta-hover)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+        >
+          <lucide-icon [img]="SparklesIcon" [size]="17" />
+          <span>
+            {{
+              randomOrderUsed()
+                ? 'Pedido aleatorio ya utilizado'
+                : submitting()
+                  ? 'Armando pedido...'
+                  : 'Pedido Aleatorio · 50% DCTO'
+            }}
+          </span>
+        </button>
+      </div>
 
       <!-- Filtros por múltiples criterios (GET /api/product/search) -->
       <div class="anim-fade-up mt-8 space-y-4">
@@ -233,6 +255,24 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-6 space-y-4">
+          @if (cart.isRandomOrder()) {
+            <div class="rounded-xl border border-[var(--accent-cta)]/40 bg-[#EFECE6] p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[var(--accent-cta)]">Pedido Aleatorio · 50% DCTO</span>
+                <button
+                  type="button"
+                  (click)="cart.clear()"
+                  class="text-[11px] underline text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Descartar
+                </button>
+              </div>
+              <p class="text-[var(--text-secondary)] leading-relaxed">
+                Aplica 50% de descuento dentro de la promoción vigente (1 sola oportunidad por cuenta). Si modificas los ítems vuelve a compra normal.
+              </p>
+            </div>
+          }
+
           @for (item of cart.items(); track item.product.id) {
             <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 p-4 flex items-start justify-between gap-3">
               <div class="min-w-0">
@@ -281,9 +321,23 @@
         </div>
 
         <div class="p-6 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 space-y-4">
-          <div class="flex items-center justify-between text-sm">
-            <span class="text-[var(--text-secondary)]">Subtotal estimado</span>
-            <span class="text-xl font-semibold text-[var(--text-primary)]">{{ formatCurrency(cart.subtotal()) }}</span>
+          <div class="space-y-1.5 text-sm">
+            <div class="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span>Subtotal</span>
+              <span>{{ formatCurrency(cart.subtotal()) }}</span>
+            </div>
+            @if (appliedDiscountPercentage() > 0 && cart.totalItems() > 0) {
+              <div class="flex items-center justify-between text-xs font-medium text-[var(--accent-cta)]">
+                <span>
+                  Descuento ({{ appliedDiscountPercentage() }}%{{ cart.isRandomOrder() ? ' · Pedido Aleatorio' : '' }})
+                </span>
+                <span>-{{ formatCurrency(estimatedDiscountAmount()) }}</span>
+              </div>
+            }
+            <div class="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+              <span class="font-medium text-[var(--text-primary)]">Total a pagar</span>
+              <span class="text-xl font-semibold text-[var(--text-primary)]">{{ formatCurrency(estimatedTotal()) }}</span>
+            </div>
           </div>
 
           @if (!authService.isAuthenticated() && cart.totalItems() > 0) {
@@ -324,6 +378,20 @@
             }
           </div>
 
+          @if (order.movementProducts?.length) {
+            <div class="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
+              @for (mp of order.movementProducts; track $index) {
+                <div class="px-3.5 py-2.5 flex items-center justify-between text-xs bg-[var(--bg-primary)]">
+                  <div>
+                    <p class="font-medium text-[var(--text-primary)]">{{ mp.productResponse.name }}</p>
+                    <p class="text-[var(--text-secondary)]">{{ mp.quantity }} × {{ formatCurrency(mp.unitaryPrice) }}</p>
+                  </div>
+                  <span class="font-semibold text-[var(--text-primary)]">{{ formatCurrency(mp.totalPrice) }}</span>
+                </div>
+              }
+            </div>
+          }
+
           <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-4 space-y-2 text-sm">
             <div class="flex justify-between text-xs text-[var(--text-secondary)]">
               <span>Subtotal</span>
@@ -360,9 +428,21 @@
               <span>Artículos</span>
               <span class="font-medium text-[var(--text-primary)]">{{ cart.totalItems() }}</span>
             </div>
-            <div class="flex justify-between pt-2 border-t border-[var(--border-subtle)] font-semibold">
-              <span>Subtotal (descuentos aplicados en servidor)</span>
+            <div class="flex justify-between text-xs text-[var(--text-secondary)]">
+              <span>Subtotal</span>
               <span>{{ formatCurrency(cart.subtotal()) }}</span>
+            </div>
+            @if (appliedDiscountPercentage() > 0) {
+              <div class="flex justify-between text-xs font-medium text-[var(--accent-cta)]">
+                <span>
+                  Descuento ({{ appliedDiscountPercentage() }}%{{ cart.isRandomOrder() ? ' · Pedido Aleatorio' : '' }})
+                </span>
+                <span>-{{ formatCurrency(estimatedDiscountAmount()) }}</span>
+              </div>
+            }
+            <div class="flex justify-between pt-2 border-t border-[var(--border-subtle)] font-semibold">
+              <span>Total a pagar</span>
+              <span>{{ formatCurrency(estimatedTotal()) }}</span>
             </div>
           </div>
 

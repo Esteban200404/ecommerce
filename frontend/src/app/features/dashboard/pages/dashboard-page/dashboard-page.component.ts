@@ -18,6 +18,8 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { TopCustomerResponse, TopProductResponse } from '../../../movements/models/movement-audit.model';
 import { MovementAuditService } from '../../../movements/services/movement-audit.service';
+import { ProductResponse } from '../../../products/models/product.model';
+import { ProductService } from '../../../products/services/product.service';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -28,10 +30,12 @@ import { MovementAuditService } from '../../../movements/services/movement-audit
 export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly authService = inject(AuthService);
   private readonly movementService = inject(MovementAuditService);
+  private readonly productService = inject(ProductService);
   private readonly animation = inject(AnimationService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private gsapCtx?: gsap.Context;
 
+  protected readonly activeProducts = signal<ProductResponse[]>([]);
   protected readonly topProducts = signal<TopProductResponse[]>([]);
   protected readonly topCustomers = signal<TopCustomerResponse[]>([]);
 
@@ -39,6 +43,7 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
   protected readonly StoreIcon = Store;
   protected readonly TrophyIcon = Trophy;
   protected readonly CrownIcon = Award;
+  protected readonly ActiveBoxIcon = Box;
 
   protected readonly moduleCards = [
     {
@@ -86,6 +91,7 @@ export class DashboardPageComponent implements OnInit, AfterViewInit, OnDestroy 
   ];
 
   ngOnInit(): void {
+    this.productService.search({ status: true }).subscribe((data) => this.activeProducts.set(data));
     this.movementService.getTopProducts().subscribe((data) => this.topProducts.set(data));
     this.movementService.getTopCustomers().subscribe((data) => this.topCustomers.set(data));
   }

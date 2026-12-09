@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   ShoppingBag,
+  Sparkles,
   User,
   X,
 } from 'lucide-angular';
@@ -58,7 +59,25 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly maxPrice = signal<number | undefined>(undefined);
   protected readonly checkoutModalOpen = signal(false);
   protected readonly submitting = signal(false);
+  protected readonly randomOrderUsed = signal(false);
+  protected readonly hasActivePromo = signal(false);
+  protected readonly promoDiscountPercentage = signal(0);
+  protected readonly frequentCustomerBonus = signal(0);
   protected readonly lastOrder = signal<MovementResponse | null>(null);
+
+  protected readonly appliedDiscountPercentage = computed(() => {
+    if (!this.hasActivePromo()) return 0;
+    const base = this.cart.isRandomOrder() ? 50 : this.promoDiscountPercentage();
+    return Math.min(100, base + this.frequentCustomerBonus());
+  });
+
+  protected readonly estimatedDiscountAmount = computed(() =>
+    Math.round((this.cart.subtotal() * this.appliedDiscountPercentage()) / 100)
+  );
+
+  protected readonly estimatedTotal = computed(() =>
+    Math.max(0, this.cart.subtotal() - this.estimatedDiscountAmount())
+  );
 
   protected readonly BrandIcon = Package2;
   protected readonly CartIcon = ShoppingBag;
@@ -71,19 +90,27 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly CloseIcon = X;
   protected readonly ArrowRightIcon = ArrowRight;
   protected readonly CheckIcon = CheckCircle2;
+  protected readonly SparklesIcon = Sparkles;
 
   ngOnInit(): void {
     this.categoryService.getAll().subscribe((c) => this.categories.set(c));
     this.typeService.getAll().subscribe((t) => this.types.set(t));
     this.applySearch();
 
-    if (
-      this.route.snapshot.queryParamMap.get('checkout') === 'true' &&
-      this.authService.isAuthenticated() &&
-      this.cart.totalItems() > 0
-    ) {
+    this.checkoutService.getRandomStatus().subscribe((status) => {
+      this.randomOrderUsed.set(status.used);
+      this.hasActivePromo.set(status.hasActivePromo);
+      this.promoDiscountPercentage.set(Number(status.promoDiscountPercentage) || 0);
+      this.frequentCustomerBonus.set(Number(status.frequentCustomerBonus) || 0);
+    });
+
+    const checkoutParam = this.route.snapshot.queryParamMap.get('checkout');
+    if (checkoutParam === 'true' && this.authService.isAuthenticated() && this.cart.totalItems() > 0) {
       this.checkoutModalOpen.set(true);
       this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    } else if (checkoutParam === 'random' && this.authService.isAuthenticated()) {
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      this.loadRandomOrderIntoCart();
     }
   }
 
@@ -141,17 +168,48 @@ export class StorePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   protected confirmPurchase(): void {
     this.submitting.set(true);
+    const wasRandomOrder = this.cart.isRandomOrder();
     const payload = this.cart.items().map((i) => ({
       productId: i.product.id,
       quantity: i.quantity,
+      randomOrder: wasRandomOrder,
     }));
 
     this.checkoutService.buy(payload).subscribe({
       next: (response) => {
         this.submitting.set(false);
         this.lastOrder.set(response);
+        if (wasRandomOrder) {
+          this.randomOrderUsed.set(true);
+        }
         this.cart.clear();
         this.notifications.success('Compra registrada correctamente');
+      },
+      error: () => {
+        this.submitting.set(false);
+      },
+    });
+  }
+
+  protected requestRandomOrder(): void {
+    if (this.randomOrderUsed()) return;
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: '/store', checkout: 'random' },
+      });
+      return;
+    }
+    this.loadRandomOrderIntoCart();
+  }
+
+  private loadRandomOrderIntoCart(): void {
+    this.submitting.set(true);
+    this.checkoutService.getRandomPreview().subscribe({
+      next: (products) => {
+        this.submitting.set(false);
+        this.cart.setRandomCart(products);
+        this.cart.drawerOpen.set(true);
+        this.notifications.success('¡Pedido aleatorio cargado en tu carrito! Revisa y confirma si deseas tomarlo.');
       },
       error: () => {
         this.submitting.set(false);
