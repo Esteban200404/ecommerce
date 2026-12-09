@@ -22,6 +22,8 @@ public interface MovementRepository extends JpaRepository<Movement, UUID> {
 
     List<Movement> findAllByOrderByCreatedAtDesc();
 
+    boolean existsByUserAndDescriptionStartingWith(User user, String descriptionPrefix);
+
     @Query("""
         SELECT COUNT(DISTINCT m.reference)
         FROM Movement m

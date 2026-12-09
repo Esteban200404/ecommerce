@@ -64,12 +64,13 @@ public class SecurityConfig {
                                 "/product/search",
                                 "/categories/get-all",
                                 "/types/get-all",
-                                "/unit/get-all"
+                                "/unit/get-all",
+                                "/movement/random-status"
                         ).permitAll()
 
                         // Operaciones de compra (Cliente DEFAULT o ADMIN)
                         .requestMatchers(HttpMethod.POST, "/movement/buy").hasAnyRole("ADMIN", "DEFAULT")
-                        .requestMatchers(HttpMethod.GET, "/movement/get/**").hasAnyRole("ADMIN", "DEFAULT")
+                        .requestMatchers(HttpMethod.GET, "/movement/get/**", "/movement/random-preview").hasAnyRole("ADMIN", "DEFAULT")
 
                         // Endpoints administrativos (solo ADMIN)
                         .requestMatchers("/movement/get-all", "/movement/reports/**").hasRole("ADMIN")
