@@ -59,8 +59,11 @@ public class ValidateUserDiscount implements MovementCreateMap{
             return;
         }
 
-        // Aplicar el descuento adicional del 5 %
+        // Aplicar el descuento adicional del 5 % (solo si está dentro del rango de promoción vigente)
         for (Movement movement : entities) {
+            if (movement.getDiscountParam() == null) {
+                continue;
+            }
 
             BigDecimal subtotal = movement.getProductPrice()
                     .multiply(BigDecimal.valueOf(movement.getQuantity()));

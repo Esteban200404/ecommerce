@@ -1,7 +1,11 @@
 package com.prueba.ecomerce.Movement.Application.DTO;
 
-public record MovementRequest (
+public record MovementRequest(
         Long productId,
-        Integer quantity
+        Integer quantity,
+        Boolean randomOrder
 ) {
+    public MovementRequest(Long productId, Integer quantity) {
+        this(productId, quantity, false);
+    }
 }

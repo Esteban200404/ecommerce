@@ -6,12 +6,14 @@ import com.prueba.ecomerce.Movement.Application.DTO.MovementResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.TopCustomerResponse;
 import com.prueba.ecomerce.Movement.Application.DTO.TopProductResponse;
 import com.prueba.ecomerce.Movement.Application.Service.MovementService;
+import com.prueba.ecomerce.Product.Application.DTO.ProductResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -26,6 +28,18 @@ public class MovementController {
     @Operation(summary = "Registrar compra", description = "Procesa una compra de productos aplicando descuentos y descontando inventario.")
     public MovementResponse buy(@RequestBody List<MovementRequest> requests) {
         return movementService.create(requests);
+    }
+
+    @GetMapping("/random-preview")
+    @Operation(summary = "Generar sugerencia de pedido aleatorio", description = "Selecciona aleatoriamente entre 1 y 3 productos activos con stock para agregarlos al carrito sin registrar aún la compra (1 sola oportunidad por usuario).")
+    public List<ProductResponse> getRandomOrderPreview() {
+        return movementService.generateRandomOrderPreview();
+    }
+
+    @GetMapping("/random-status")
+    @Operation(summary = "Consultar estado de descuentos y pedido aleatorio", description = "Retorna si el usuario ya usó el pedido aleatorio, si existe promoción vigente, su porcentaje y si aplica bono de cliente frecuente.")
+    public Map<String, Object> getRandomOrderStatus() {
+        return movementService.getDiscountStatus();
     }
 
     @GetMapping("/get/{reference}")
