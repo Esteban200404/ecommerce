@@ -8,6 +8,7 @@ export interface CartItem {
 export interface MovementRequest {
   productId: number;
   quantity: number;
+  randomOrder?: boolean;
 }
 
 export interface MovementProductResponse {
