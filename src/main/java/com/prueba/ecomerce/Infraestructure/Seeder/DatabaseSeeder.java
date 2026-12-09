@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -46,10 +47,12 @@ public class DatabaseSeeder implements CommandLineRunner {
     private final DiscountRepository discountRepository;
     private final ProductRepository productRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional
     public void run(String... args) {
+        ensureMovementAuditTrigger();
         seedUsers();
         List<Category> categories = seedCategories();
         List<Type> types = seedTypes();
@@ -313,6 +316,62 @@ public class DatabaseSeeder implements CommandLineRunner {
         } catch (IOException e) {
             log.warn("No se pudo cargar la imagen semilla para {}: {}", code, e.getMessage());
             return DEFAULT_PLACEHOLDER_BASE64;
+        }
+    }
+
+    private void ensureMovementAuditTrigger() {
+        String triggerSql = """
+                CREATE OR ALTER TRIGGER dbo.trg_movement_audit
+                ON dbo.movement
+                AFTER INSERT, UPDATE, DELETE
+                AS
+                BEGIN
+                    SET NOCOUNT ON;
+
+                    -- INSERT
+                    INSERT INTO dbo.movement_audit (movement_id, user_id, action, old_values, new_values, changed_at)
+                    SELECT
+                        i.id,
+                        i.user_id,
+                        'INSERT',
+                        NULL,
+                        (SELECT i.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                        SYSUTCDATETIME()
+                    FROM inserted i
+                    LEFT JOIN deleted d ON d.id = i.id
+                    WHERE d.id IS NULL;
+
+                    -- UPDATE
+                    INSERT INTO dbo.movement_audit (movement_id, user_id, action, old_values, new_values, changed_at)
+                    SELECT
+                        i.id,
+                        i.user_id,
+                        'UPDATE',
+                        (SELECT d.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                        (SELECT i.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                        SYSUTCDATETIME()
+                    FROM inserted i
+                    INNER JOIN deleted d ON d.id = i.id;
+
+                    -- DELETE
+                    INSERT INTO dbo.movement_audit (movement_id, user_id, action, old_values, new_values, changed_at)
+                    SELECT
+                        d.id,
+                        d.user_id,
+                        'DELETE',
+                        (SELECT d.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                        NULL,
+                        SYSUTCDATETIME()
+                    FROM deleted d
+                    LEFT JOIN inserted i ON i.id = d.id
+                    WHERE i.id IS NULL;
+                END
+                """;
+        try {
+            jdbcTemplate.execute(triggerSql);
+            log.info("Ensured dbo.trg_movement_audit trigger on dbo.movement.");
+        } catch (Exception e) {
+            log.warn("Could not ensure dbo.trg_movement_audit trigger: {}", e.getMessage());
         }
     }
 }
