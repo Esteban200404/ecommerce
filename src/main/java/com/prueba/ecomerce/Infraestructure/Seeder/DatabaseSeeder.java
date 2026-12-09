@@ -20,11 +20,14 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 
 @Slf4j
@@ -280,7 +283,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         product.setMinstock(minStock);
         product.setMaxstock(maxStock);
         product.setPrice(price);
-        product.setPhoto(DEFAULT_PLACEHOLDER_BASE64);
+        product.setPhoto(loadSeedImageBase64(code));
         product.setStatus(true);
 
         ProductWarehouse pw1 = new ProductWarehouse();
@@ -298,5 +301,18 @@ public class DatabaseSeeder implements CommandLineRunner {
         }
 
         return product;
+    }
+
+    private String loadSeedImageBase64(String code) {
+        ClassPathResource resource = new ClassPathResource("seed-images/" + code + ".img");
+        if (!resource.exists()) {
+            return DEFAULT_PLACEHOLDER_BASE64;
+        }
+        try {
+            return Base64.getEncoder().encodeToString(resource.getContentAsByteArray());
+        } catch (IOException e) {
+            log.warn("No se pudo cargar la imagen semilla para {}: {}", code, e.getMessage());
+            return DEFAULT_PLACEHOLDER_BASE64;
+        }
     }
 }
